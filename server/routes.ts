@@ -48,13 +48,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/auth/test", (req, res) => {
     console.log('Testing Spotify auth configuration');
     try {
+      // Get the current Replit domain from environment variables
+      const replitDomain = process.env.REPLIT_DOMAINS ? 
+                           process.env.REPLIT_DOMAINS.split(',')[0] : 
+                           null;
+      
+      // Determine the redirect URI based on environment
+      let redirectUri: string;
+      if (replitDomain) {
+        // We're in Replit - use the .replit.app domain
+        redirectUri = `https://${replitDomain}/api/auth/spotify/callback`;
+      } else {
+        // We're in development - use localhost
+        redirectUri = 'http://localhost:5000/api/auth/spotify/callback';
+      }
+      
       res.json({
         client_id_exists: !!process.env.SPOTIFY_CLIENT_ID,
         client_secret_exists: !!process.env.SPOTIFY_CLIENT_SECRET,
-        redirect_uri: process.env.NODE_ENV === 'production' 
-          ? `https://${process.env.REPLIT_DOMAIN}/api/auth/spotify/callback`
-          : 'http://localhost:5000/api/auth/spotify/callback',
-        replit_domain: process.env.REPLIT_DOMAIN || 'not set'
+        redirect_uri: redirectUri,
+        replit_domain: replitDomain || 'not set (local development)'
       });
     } catch (error) {
       console.error('Error testing Spotify auth:', error);

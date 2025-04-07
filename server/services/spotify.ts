@@ -6,12 +6,24 @@ import { User, InsertUser } from '@shared/schema';
 const CLIENT_ID = process.env.SPOTIFY_CLIENT_ID;
 const CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET;
 
-// Get the current host from the REPLIT_DOMAIN environment variable or use localhost
-const HOST = process.env.REPLIT_DOMAIN || 'localhost:5000';
-const PROTOCOL = process.env.REPLIT_DOMAIN ? 'https' : 'http';
-const REDIRECT_URI = `${PROTOCOL}://${HOST}/api/auth/spotify/callback`;
+// Get the current host from the REPLIT_DOMAIN environment variable 
+// For Replit, the correct format will be https://[replit-domain].replit.app/api/auth/spotify/callback
+const REPLIT_APP_DOMAIN = process.env.REPLIT_DOMAINS ? 
+                          process.env.REPLIT_DOMAINS.split(',')[0] : 
+                          null;
+
+let REDIRECT_URI: string;
+
+if (REPLIT_APP_DOMAIN) {
+  // We're in Replit - use .replit.app domain
+  REDIRECT_URI = `https://${REPLIT_APP_DOMAIN}/api/auth/spotify/callback`;
+} else {
+  // We're in development - use localhost
+  REDIRECT_URI = 'http://localhost:5000/api/auth/spotify/callback';
+}
 
 console.log(`Spotify Redirect URI: ${REDIRECT_URI}`);
+console.log(`❗ IMPORTANT: Make sure you've added this exact URI to your Spotify app's Redirect URIs list in the Spotify Developer Dashboard`);
 
 // Scopes for Spotify API permissions
 const SCOPES = [
