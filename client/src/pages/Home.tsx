@@ -163,7 +163,7 @@ export default function Home() {
               👋 Welcome!
             </p>
             <p className="text-gray-500 text-center">
-              Ask about any song, artist, or create a playlist
+              Let's jam together
             </p>
           </div>
         </div>
