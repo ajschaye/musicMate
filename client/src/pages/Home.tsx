@@ -25,11 +25,21 @@ export default function Home() {
         <div className="flex flex-col items-center mb-8">
           <SpotifyLogo className="w-16 h-16 text-primary mb-4" />
           <h1 className="text-4xl font-bold text-black mb-1">MusicMate for Spotify</h1>
-          <p className="text-gray-500 text-center">
-            {isAuthenticated 
-              ? "Ask about any song, artist, or create a playlist" 
-              : "Login with Spotify to get started"}
-          </p>
+          
+          {isAuthenticated ? (
+            <div className="flex flex-col items-center">
+              <p className="text-gray-800 text-center text-xl font-medium">
+                👋 Welcome back!
+              </p>
+              <p className="text-gray-500 text-center">
+                Ask about any song, artist, or create a playlist
+              </p>
+            </div>
+          ) : (
+            <p className="text-gray-500 text-center">
+              Login with Spotify to get started
+            </p>
+          )}
         </div>
 
         {/* Search Input */}

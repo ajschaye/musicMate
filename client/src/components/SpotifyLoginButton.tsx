@@ -1,23 +1,47 @@
 import { Button } from '@/components/ui/button';
 import SpotifyLogo from '@/components/SpotifyLogo';
 import { useAuth } from '@/hooks/use-auth';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
+import { UserIcon, LogOutIcon } from 'lucide-react';
 
 interface SpotifyLoginButtonProps {
   className?: string;
 }
 
 export default function SpotifyLoginButton({ className }: SpotifyLoginButtonProps) {
-  const { login, isAuthenticated, user, logout } = useAuth();
+  const { isAuthenticated, user, logout } = useAuth();
   
   if (isAuthenticated && user) {
     return (
-      <Button 
-        onClick={() => logout()}
-        variant="outline" 
-        className={className}
-      >
-        {user.displayName ? `Logout (${user.displayName})` : 'Logout'}
-      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button 
+            variant="outline" 
+            className={`flex items-center ${className}`}
+          >
+            {user.profileImageUrl ? (
+              <img 
+                src={user.profileImageUrl} 
+                alt="Profile" 
+                className="w-5 h-5 rounded-full mr-2"
+              />
+            ) : (
+              <UserIcon className="w-4 h-4 mr-2" />
+            )}
+            {user.displayName || user.username}
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem className="text-sm opacity-70">
+            Signed in as {user.displayName || user.username}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={() => logout()}>
+            <LogOutIcon className="w-4 h-4 mr-2" />
+            Logout
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     );
   }
   
@@ -34,7 +58,7 @@ export default function SpotifyLoginButton({ className }: SpotifyLoginButtonProp
   return (
     <Button 
       onClick={handleLogin}
-      className={`bg-spotify-green hover:bg-spotify-green/90 text-black ${className}`}
+      className={`bg-spotify-green hover:bg-spotify-green/90 text-white ${className}`}
     >
       <SpotifyLogo className="mr-2 h-4 w-4" />
       Login with Spotify
