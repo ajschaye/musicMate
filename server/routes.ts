@@ -1,15 +1,111 @@
-import type { Express } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { getAuthUrl, handleCallback } from "./services/spotify";
+import { spotifyAuthSchema } from "@shared/schema";
+import { z } from "zod";
+import session from "express-session";
+
+// Extend the express-session type to include our custom property
+declare module "express-session" {
+  interface SessionData {
+    userId?: number;
+  }
+}
+
+// Middleware to check if user is authenticated
+const isAuthenticated = (req: Request, res: Response, next: NextFunction) => {
+  if (req.session.userId) {
+    next();
+  } else {
+    res.status(401).json({ error: "Unauthorized" });
+  }
+};
+
+// Helper function to handle API errors
+const handleApiError = (err: any, res: Response) => {
+  console.error("API Error:", err);
+  const status = err.status || 500;
+  const message = err.message || "Internal Server Error";
+  res.status(status).json({ error: message });
+};
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  // Configure session middleware
+  app.use(
+    session({
+      secret: process.env.SESSION_SECRET || "spotify-chat-secret",
+      resave: false,
+      saveUninitialized: false,
+      cookie: {
+        secure: process.env.NODE_ENV === "production",
+        maxAge: 24 * 60 * 60 * 1000, // 24 hours
+      },
+    })
+  );
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  // Spotify auth routes
+  app.get("/api/auth/spotify", (req, res) => {
+    const authUrl = getAuthUrl();
+    res.redirect(authUrl);
+  });
+
+  app.get("/api/auth/spotify/callback", async (req, res) => {
+    try {
+      // Validate query parameters
+      const { code, state } = spotifyAuthSchema.parse(req.query);
+      
+      // Handle the callback and get user data
+      const user = await handleCallback(code);
+      
+      // Store user ID in session
+      req.session.userId = user.id;
+      
+      // Redirect to the frontend
+      res.redirect("/");
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid request parameters" });
+      }
+      handleApiError(error, res);
+    }
+  });
+
+  // User auth status endpoint
+  app.get("/api/auth/status", async (req, res) => {
+    try {
+      if (!req.session.userId) {
+        return res.json({ authenticated: false });
+      }
+      
+      const user = await storage.getUser(req.session.userId);
+      if (!user) {
+        req.session.destroy(() => {});
+        return res.json({ authenticated: false });
+      }
+      
+      // Don't send sensitive information to the client
+      const { accessToken, refreshToken, password, ...safeUser } = user as any;
+      
+      res.json({
+        authenticated: true,
+        user: safeUser
+      });
+    } catch (error) {
+      handleApiError(error, res);
+    }
+  });
+
+  // Logout endpoint
+  app.post("/api/auth/logout", (req, res) => {
+    req.session.destroy((err) => {
+      if (err) {
+        return handleApiError(err, res);
+      }
+      res.json({ success: true });
+    });
+  });
 
   const httpServer = createServer(app);
-
   return httpServer;
 }
