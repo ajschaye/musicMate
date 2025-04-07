@@ -8,7 +8,7 @@ interface SpotifyLogoProps extends React.SVGProps<SVGSVGElement> {
 export default function SpotifyLogo({ className, ...props }: SpotifyLogoProps) {
   return (
     <svg
-      className={cn("text-primary", className)}
+      className={cn("text-white", className)}
       fill="currentColor"
       viewBox="0 0 24 24"
       {...props}
