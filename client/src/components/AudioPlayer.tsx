@@ -41,8 +41,12 @@ export default function AudioPlayer({ track, onClose }: AudioPlayerProps) {
 
   // Initialize audio element
   useEffect(() => {
+    console.log("Track in AudioPlayer:", track);
+    console.log("Preview URL:", track?.preview_url);
+    
     if (track?.preview_url) {
       if (audioRef.current) {
+        console.log("Setting audio source to:", track.preview_url);
         audioRef.current.src = track.preview_url;
         audioRef.current.volume = volume;
         audioRef.current.load();
@@ -51,7 +55,11 @@ export default function AudioPlayer({ track, onClose }: AudioPlayerProps) {
           console.error("Error playing audio:", error);
           setIsPlaying(false);
         });
+      } else {
+        console.error("Audio reference is not available");
       }
+    } else {
+      console.warn("No preview URL available for this track");
     }
 
     return () => {
@@ -149,18 +157,46 @@ export default function AudioPlayer({ track, onClose }: AudioPlayerProps) {
       <Card className="fixed bottom-0 left-0 right-0 p-4 z-10 bg-white border-t">
         <div className="flex items-center justify-between">
           <div className="flex items-center">
-            <div className="ml-2">
+            {track && track.album && track.album.images && track.album.images.length > 0 && (
+              <img 
+                src={getImage()} 
+                alt={track.name}
+                className="w-12 h-12 rounded mr-3"
+              />
+            )}
+            <div>
               <p className="text-md font-medium">
                 {track ? track.name : "No track selected"}
               </p>
               <p className="text-sm text-gray-500">
-                {track ? "Preview not available" : "Please select a track to play"}
+                {track ? (
+                  <>
+                    {track.artists.map(artist => artist.name).join(', ')}
+                    <br/>
+                    <span className="text-yellow-600">
+                      Preview not available. Try opening in Spotify.
+                    </span>
+                  </>
+                ) : (
+                  "Please select a track to play"
+                )}
               </p>
             </div>
           </div>
-          <Button size="sm" variant="outline" onClick={onClose}>
-            Close
-          </Button>
+          <div className="flex items-center space-x-2">
+            {track && (
+              <Button 
+                size="sm" 
+                variant="default"
+                onClick={() => window.open(track.external_urls.spotify, '_blank')}
+              >
+                Open in Spotify
+              </Button>
+            )}
+            <Button size="sm" variant="outline" onClick={onClose}>
+              Close
+            </Button>
+          </div>
         </div>
       </Card>
     );

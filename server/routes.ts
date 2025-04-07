@@ -115,6 +115,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Track not found" });
       }
       
+      console.log(`Track details retrieved. Preview URL: ${trackResponse.body.preview_url}`);
       res.json(trackResponse.body);
     } catch (error) {
       console.error("Spotify track details error:", error);

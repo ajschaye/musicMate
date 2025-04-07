@@ -54,8 +54,37 @@ export default function Home() {
   };
 
   // Handle playing a track
-  const handlePlay = (track: SpotifyTrack) => {
-    setCurrentTrack(track);
+  const handlePlay = async (track: SpotifyTrack) => {
+    try {
+      // Check if the track already has a preview_url
+      if (track.preview_url !== undefined) {
+        setCurrentTrack(track);
+        return;
+      }
+      
+      // Fetch detailed track information to get the preview URL
+      console.log(`Fetching detailed track information for: ${track.id}`);
+      const response = await fetch(`/api/spotify/track/${track.id}`);
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch track details');
+      }
+      
+      const trackDetails = await response.json();
+      console.log('Track details:', trackDetails);
+      
+      // Create a new track object with the preview URL
+      const trackWithPreview: SpotifyTrack = {
+        ...track,
+        preview_url: trackDetails.preview_url
+      };
+      
+      setCurrentTrack(trackWithPreview);
+    } catch (error) {
+      console.error('Error fetching track details:', error);
+      // Still set the current track, AudioPlayer will handle the case when preview_url is null
+      setCurrentTrack(track);
+    }
   };
 
   // Handle closing the audio player
