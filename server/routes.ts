@@ -93,6 +93,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
       handleApiError(error, res);
     }
   });
+  
+  // Get Track Details (including preview URL)
+  app.get("/api/spotify/track/:id", async (req, res) => {
+    try {
+      const trackId = req.params.id;
+      
+      if (!trackId) {
+        return res.status(400).json({ error: "Track ID is required" });
+      }
+      
+      // Ensure Spotify API is initialized
+      await initializeSpotifyApi();
+      const spotifyApi = getSpotifyApi();
+      
+      // Get track details
+      console.log(`Getting details for Spotify track: ${trackId}`);
+      const trackResponse = await spotifyApi.getTrack(trackId);
+      
+      if (!trackResponse?.body) {
+        return res.status(404).json({ error: "Track not found" });
+      }
+      
+      res.json(trackResponse.body);
+    } catch (error) {
+      console.error("Spotify track details error:", error);
+      handleApiError(error, res);
+    }
+  });
 
   const httpServer = createServer(app);
   return httpServer;

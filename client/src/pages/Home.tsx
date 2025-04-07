@@ -3,11 +3,36 @@ import SearchBar from "@/components/SearchBar";
 import SpotifyLogo from "@/components/SpotifyLogo";
 import SuggestionChips from "@/components/SuggestionChips";
 import ConversationArea from "@/components/ConversationArea";
+import AudioPlayer from "@/components/AudioPlayer";
+
+// Define interface for the track object to be used with AudioPlayer
+interface SpotifyTrack {
+  id: string;
+  name: string;
+  type: 'track';
+  album: {
+    images: {
+      url: string;
+      height: number;
+      width: number;
+    }[];
+    name: string;
+  };
+  artists: {
+    id: string;
+    name: string;
+  }[];
+  preview_url: string | null;
+  external_urls: {
+    spotify: string;
+  };
+}
 
 export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
   const [activeQuery, setActiveQuery] = useState("");
+  const [currentTrack, setCurrentTrack] = useState<SpotifyTrack | null>(null);
   
   const handleSuggestionClick = (suggestion: string) => {
     // Set the search query to the suggestion text
@@ -26,6 +51,16 @@ export default function Home() {
   const handleClearConversation = () => {
     setIsSearching(false);
     setActiveQuery("");
+  };
+
+  // Handle playing a track
+  const handlePlay = (track: SpotifyTrack) => {
+    setCurrentTrack(track);
+  };
+
+  // Handle closing the audio player
+  const handleClosePlayer = () => {
+    setCurrentTrack(null);
   };
 
   return (
@@ -72,9 +107,18 @@ export default function Home() {
             query={activeQuery} 
             isSearching={isSearching}
             onClearConversation={handleClearConversation}
+            onPlay={handlePlay}
           />
         </div>
       </div>
+
+      {/* Audio Player */}
+      {currentTrack && (
+        <AudioPlayer 
+          track={currentTrack} 
+          onClose={handleClosePlayer}
+        />
+      )}
     </div>
   );
 }

@@ -28,12 +28,14 @@ interface ConversationAreaProps {
   query: string;
   isSearching: boolean;
   onClearConversation: () => void;
+  onPlay?: (track: any) => void;
 }
 
 export default function ConversationArea({ 
   query, 
   isSearching, 
-  onClearConversation 
+  onClearConversation,
+  onPlay
 }: ConversationAreaProps) {
   const { toast } = useToast();
   const [messages, setMessages] = useState<Message[]>([]);
@@ -53,13 +55,18 @@ export default function ConversationArea({
   
   // Handle playing music
   const handlePlay = (item: any) => {
-    toast({
-      title: "Coming Soon",
-      description: `The ability to play "${item.name}" will be implemented soon!`,
-    });
-    
-    // Add a message to the conversation
-    addMessage('system', `I'd play "${item.name}" for you, but that feature is still in development. Check back soon!`);
+    if (onPlay) {
+      onPlay(item);
+      addMessage('system', `Playing "${item.name}" for you. Enjoy!`);
+    } else {
+      toast({
+        title: "Coming Soon",
+        description: `The ability to play "${item.name}" will be implemented soon!`,
+      });
+      
+      // Add a message to the conversation
+      addMessage('system', `I'd play "${item.name}" for you, but that feature is still in development. Check back soon!`);
+    }
   };
   
   // Add a message to the conversation

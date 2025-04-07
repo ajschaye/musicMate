@@ -32,6 +32,7 @@ interface SpotifyTrack {
     name: string;
   };
   artists: SpotifyArtist[];
+  preview_url: string | null;
   external_urls: {
     spotify: string;
   };
