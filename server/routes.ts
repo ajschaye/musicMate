@@ -46,26 +46,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Spotify auth routes
   app.get("/api/auth/spotify", (req, res) => {
-    const authUrl = getAuthUrl();
-    res.redirect(authUrl);
+    console.log('Spotify auth route hit');
+    try {
+      const authUrl = getAuthUrl();
+      console.log('Redirecting to Spotify auth URL...');
+      res.redirect(authUrl);
+    } catch (error) {
+      console.error('Error generating auth URL:', error);
+      res.status(500).json({ error: 'Failed to generate authentication URL' });
+    }
   });
 
   app.get("/api/auth/spotify/callback", async (req, res) => {
+    console.log('Spotify callback route hit with query:', req.query);
     try {
       // Validate query parameters
+      console.log('Validating query parameters...');
       const { code, state } = spotifyAuthSchema.parse(req.query);
+      console.log('Validation successful, code present:', !!code);
       
       // Handle the callback and get user data
+      console.log('Processing Spotify callback with code');
       const user = await handleCallback(code);
+      console.log('User authenticated:', user.id);
       
       // Store user ID in session
       req.session.userId = user.id;
+      console.log('User ID set in session:', user.id);
       
       // Redirect to the frontend
+      console.log('Redirecting to home page');
       res.redirect("/");
     } catch (error) {
+      console.error('Spotify callback error:', error);
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ error: "Invalid request parameters" });
+        console.error('Validation error:', error.errors);
+        return res.status(400).json({ error: "Invalid request parameters", details: error.errors });
       }
       handleApiError(error, res);
     }

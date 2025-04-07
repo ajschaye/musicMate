@@ -23,7 +23,10 @@ export default function SpotifyLoginButton({ className }: SpotifyLoginButtonProp
   
   return (
     <Button 
-      onClick={() => login()}
+      onClick={() => {
+        console.log('Login button clicked');
+        login();
+      }}
       className={`bg-spotify-green hover:bg-spotify-green/90 text-black ${className}`}
     >
       <SpotifyLogo className="mr-2 h-4 w-4" />

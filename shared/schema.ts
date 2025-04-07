@@ -26,7 +26,7 @@ export type User = typeof users.$inferSelect;
 // Spotify auth related types
 export const spotifyAuthSchema = z.object({
   code: z.string(),
-  state: z.string(),
+  state: z.string().optional(),
 });
 
 export type SpotifyAuthResponse = z.infer<typeof spotifyAuthSchema>;

@@ -70,7 +70,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   
   // Login function - redirects to Spotify auth
   const login = () => {
-    window.location.href = '/api/auth/spotify';
+    console.log('Initiating Spotify login...');
+    try {
+      window.location.href = '/api/auth/spotify';
+    } catch (error) {
+      console.error('Error redirecting to Spotify login:', error);
+    }
   };
   
   // Logout function

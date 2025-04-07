@@ -5,9 +5,13 @@ import { User, InsertUser } from '@shared/schema';
 // Constants for Spotify API
 const CLIENT_ID = process.env.SPOTIFY_CLIENT_ID;
 const CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET;
-const REDIRECT_URI = process.env.NODE_ENV === 'production' 
-  ? `https://${process.env.REPLIT_DOMAIN}/api/auth/spotify/callback`
-  : 'http://localhost:5000/api/auth/spotify/callback';
+
+// Get the current host from the REPLIT_DOMAIN environment variable or use localhost
+const HOST = process.env.REPLIT_DOMAIN || 'localhost:5000';
+const PROTOCOL = process.env.REPLIT_DOMAIN ? 'https' : 'http';
+const REDIRECT_URI = `${PROTOCOL}://${HOST}/api/auth/spotify/callback`;
+
+console.log(`Spotify Redirect URI: ${REDIRECT_URI}`);
 
 // Scopes for Spotify API permissions
 const SCOPES = [
@@ -47,7 +51,9 @@ export function generateRandomString(length: number): string {
 export function getAuthUrl(): string {
   const state = generateRandomString(16);
   
-  return spotifyApi.createAuthorizeURL(SCOPES, state);
+  const url = spotifyApi.createAuthorizeURL(SCOPES, state);
+  console.log(`Generated Spotify Auth URL: ${url}`);
+  return url;
 }
 
 // Handle callback from Spotify
