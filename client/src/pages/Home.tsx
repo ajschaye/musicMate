@@ -1,13 +1,10 @@
 import { useState } from "react";
-import { useAuth } from "@/hooks/use-auth";
 import SearchBar from "@/components/SearchBar";
 import SpotifyLogo from "@/components/SpotifyLogo";
 import SuggestionChips from "@/components/SuggestionChips";
-import SpotifyLoginButton from "@/components/SpotifyLoginButton";
 import ConversationArea from "@/components/ConversationArea";
 
 export default function Home() {
-  const { isAuthenticated } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
   const [activeQuery, setActiveQuery] = useState("");
@@ -33,11 +30,6 @@ export default function Home() {
 
   return (
     <div className="container mx-auto px-4 pt-4 pb-20 flex flex-col items-center min-h-screen">
-      {/* Header with Login Button */}
-      <div className="w-full flex justify-end mb-8">
-        <SpotifyLoginButton />
-      </div>
-
       {/* Main Content Area */}
       <div className="w-full max-w-3xl flex flex-col items-center mt-20">
         {/* Spotify Logo and Title */}
@@ -45,20 +37,14 @@ export default function Home() {
           <SpotifyLogo className="w-16 h-16 text-primary mb-4" />
           <h1 className="text-4xl font-bold text-black mb-1">MusicMate for Spotify</h1>
           
-          {isAuthenticated ? (
-            <div className="flex flex-col items-center">
-              <p className="text-gray-800 text-center text-xl font-medium">
-                👋 Welcome back!
-              </p>
-              <p className="text-gray-500 text-center">
-                Ask about any song, artist, or create a playlist
-              </p>
-            </div>
-          ) : (
-            <p className="text-gray-500 text-center">
-              Login with Spotify to get started
+          <div className="flex flex-col items-center">
+            <p className="text-gray-800 text-center text-xl font-medium">
+              👋 Welcome!
             </p>
-          )}
+            <p className="text-gray-500 text-center">
+              Ask about any song, artist, or create a playlist
+            </p>
+          </div>
         </div>
 
         {/* Search Input */}
@@ -79,16 +65,6 @@ export default function Home() {
           ]}
           onSuggestionClick={handleSuggestionClick}
         />
-        
-        {/* Debug link */}
-        <div className="mt-4">
-          <a 
-            href="/spotify-test" 
-            className="text-sm text-spotify-green hover:underline"
-          >
-            Debug Spotify Login
-          </a>
-        </div>
 
         {/* Conversation Area with search results */}
         <div className="w-full mt-4">

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { useQuery } from '@tanstack/react-query';
 import SearchResults from '@/components/SearchResults';
@@ -36,21 +35,20 @@ export default function ConversationArea({
   isSearching, 
   onClearConversation 
 }: ConversationAreaProps) {
-  const { isAuthenticated } = useAuth();
   const { toast } = useToast();
   const [messages, setMessages] = useState<Message[]>([]);
   
-  // Only execute the search query if there's a valid query and user is authenticated
+  // Execute the search query if there's a valid query
   const searchQuery = useQuery<SearchResponse>({ 
     queryKey: ['/api/spotify/search', query], 
     queryFn: async () => {
-      if (!query.trim() || !isAuthenticated) return { query: '', results: { tracks: [], artists: [], albums: [], playlists: [] } };
+      if (!query.trim()) return { query: '', results: { tracks: [], artists: [], albums: [], playlists: [] } };
       return await apiRequest({ 
         url: `/api/spotify/search?q=${encodeURIComponent(query)}`, 
         method: 'GET' 
       });
     },
-    enabled: Boolean(query.trim() && isAuthenticated && isSearching)
+    enabled: Boolean(query.trim() && isSearching)
   });
   
   // Handle playing music
@@ -76,18 +74,6 @@ export default function ConversationArea({
       }
     ]);
   };
-  
-  // If user is not authenticated, show a message
-  if (!isAuthenticated) {
-    return (
-      <Card className="w-full p-4 mt-4">
-        <div className="flex items-center">
-          <Bot className="w-8 h-8 mr-2 text-primary" />
-          <p>Please log in with Spotify to search for music and get recommendations.</p>
-        </div>
-      </Card>
-    );
-  }
   
   // If the search is in progress, show a loading indicator
   if (searchQuery.isLoading && isSearching) {
