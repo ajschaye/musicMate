@@ -4,10 +4,13 @@ import SearchBar from "@/components/SearchBar";
 import SpotifyLogo from "@/components/SpotifyLogo";
 import SuggestionChips from "@/components/SuggestionChips";
 import SpotifyLoginButton from "@/components/SpotifyLoginButton";
+import ConversationArea from "@/components/ConversationArea";
 
 export default function Home() {
   const { isAuthenticated } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
+  const [isSearching, setIsSearching] = useState(false);
+  const [activeQuery, setActiveQuery] = useState("");
   
   const handleSuggestionClick = (suggestion: string) => {
     // Set the search query to the suggestion text
@@ -16,9 +19,16 @@ export default function Home() {
   };
   
   const handleSearch = (query: string) => {
-    // This will be implemented to handle the search functionality
+    if (!query.trim()) return;
+    
     console.log("Search executed for:", query);
-    // Here we would trigger API calls to Spotify
+    setActiveQuery(query);
+    setIsSearching(true);
+  };
+  
+  const handleClearConversation = () => {
+    setIsSearching(false);
+    setActiveQuery("");
   };
 
   return (
@@ -80,9 +90,13 @@ export default function Home() {
           </a>
         </div>
 
-        {/* Conversation Area (initially empty) */}
-        <div id="conversation-area" className="w-full mt-4">
-          {/* Chat messages will appear here after user interaction */}
+        {/* Conversation Area with search results */}
+        <div className="w-full mt-4">
+          <ConversationArea 
+            query={activeQuery} 
+            isSearching={isSearching}
+            onClearConversation={handleClearConversation}
+          />
         </div>
       </div>
     </div>

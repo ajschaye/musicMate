@@ -1,9 +1,10 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { getAuthUrl, handleCallback } from "./services/spotify";
+import { getAuthUrl, handleCallback, createUserSpotifyApi, refreshTokenIfNeeded } from "./services/spotify";
 import { spotifyAuthSchema } from "@shared/schema";
 import { z } from "zod";
+import SpotifyWebApi from "spotify-web-api-node";
 import session from "express-session";
 
 // Extend the express-session type to include our custom property
@@ -151,6 +152,80 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       res.json({ success: true });
     });
+  });
+
+  // Search Spotify API
+  app.get("/api/spotify/search", isAuthenticated, async (req, res) => {
+    try {
+      const query = req.query.q as string;
+      const types = (req.query.types as string || "track,artist,album,playlist").split(",");
+
+      if (!query) {
+        return res.status(400).json({ error: "Search query is required" });
+      }
+
+      // Get the user
+      const user = await storage.getUser(req.session.userId!);
+      if (!user) {
+        return res.status(401).json({ error: "User not found" });
+      }
+
+      // Refresh token if needed
+      const refreshedUser = await refreshTokenIfNeeded(user);
+      
+      // Create Spotify API instance for the user
+      const spotifyApi = createUserSpotifyApi(refreshedUser);
+      
+      // Convert types to valid Spotify search types
+      const spotifyTypes = types.filter(type => 
+        ['album', 'artist', 'playlist', 'track'].includes(type)
+      ) as any[]; // Type casting to any to bypass type checking
+      
+      // Perform search
+      console.log(`Searching Spotify for: "${query}" [types: ${spotifyTypes.join(", ")}]`);
+      const searchResponse = await spotifyApi.search(query, spotifyTypes);
+      
+      // Structure response
+      const response = {
+        query,
+        results: {
+          tracks: searchResponse?.body?.tracks?.items || [],
+          artists: searchResponse?.body?.artists?.items || [],
+          albums: searchResponse?.body?.albums?.items || [],
+          playlists: searchResponse?.body?.playlists?.items || []
+        }
+      };
+      
+      res.json(response);
+    } catch (error) {
+      console.error("Spotify search error:", error);
+      handleApiError(error, res);
+    }
+  });
+
+  // Get Spotify user profile
+  app.get("/api/spotify/profile", isAuthenticated, async (req, res) => {
+    try {
+      // Get the user
+      const user = await storage.getUser(req.session.userId!);
+      if (!user) {
+        return res.status(401).json({ error: "User not found" });
+      }
+
+      // Refresh token if needed
+      const refreshedUser = await refreshTokenIfNeeded(user);
+      
+      // Create Spotify API instance for the user
+      const spotifyApi = createUserSpotifyApi(refreshedUser);
+      
+      // Get user profile from Spotify
+      const profile = await spotifyApi.getMe();
+      
+      res.json(profile.body);
+    } catch (error) {
+      console.error("Spotify profile error:", error);
+      handleApiError(error, res);
+    }
   });
 
   const httpServer = createServer(app);
