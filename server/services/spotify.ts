@@ -4,7 +4,10 @@ import SpotifyWebApi from 'spotify-web-api-node';
 const CLIENT_ID = process.env.SPOTIFY_CLIENT_ID;
 const CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET;
 const DEFAULT_USER = process.env.SPOTIFY_DEFAULT_USER || 'ajschaye';
-const REDIRECT_URI = process.env.SPOTIFY_REDIRECT_URI || 'http://localhost:5000/api/spotify/callback';
+const REDIRECT_URI = process.env.SPOTIFY_REDIRECT_URI || 'http://localhost:5000/api/auth/spotify/callback';
+
+// Adjust for domain in production
+console.log("Using Spotify redirect URI:", REDIRECT_URI);
 
 // Scopes for Spotify API access
 export const SPOTIFY_SCOPES = [

@@ -182,6 +182,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.redirect(`/?error=${encodeURIComponent("Failed to authenticate with Spotify")}`);
     }
   });
+  
+  // Handle alternative callback route for compatibility
+  app.get("/api/auth/spotify/callback", async (req, res) => {
+    try {
+      console.log("Received callback on /api/auth/spotify/callback, forwarding to /api/spotify/callback");
+      // Forward to the correct callback handler
+      const code = req.query.code as string;
+      const error = req.query.error as string;
+      
+      if (error) {
+        console.error(`Spotify authorization error: ${error}`);
+        return res.redirect(`/?error=${encodeURIComponent(error)}`);
+      }
+      
+      if (!code) {
+        return res.status(400).json({ error: "Authorization code is required" });
+      }
+      
+      // Exchange the code for an access token
+      console.log("Exchanging authorization code for access token");
+      const { accessToken, refreshToken, expiresIn } = await exchangeCodeForToken(code);
+      
+      // Store tokens in session
+      req.session.spotifyAccessToken = accessToken;
+      req.session.spotifyRefreshToken = refreshToken;
+      req.session.spotifyTokenExpires = Date.now() + expiresIn * 1000;
+      
+      console.log("Successfully authenticated with Spotify");
+      
+      // Redirect back to the original page
+      const returnTo = req.session.returnTo || '/';
+      delete req.session.returnTo;
+      
+      res.redirect(returnTo);
+    } catch (error) {
+      console.error("Error in Spotify callback:", error);
+      res.redirect(`/?error=${encodeURIComponent("Failed to authenticate with Spotify")}`);
+    }
+  });
 
   // Get the current user's Spotify access token
   app.get("/api/spotify/token", async (req, res) => {
