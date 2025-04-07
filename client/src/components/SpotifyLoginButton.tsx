@@ -21,12 +21,19 @@ export default function SpotifyLoginButton({ className }: SpotifyLoginButtonProp
     );
   }
   
+  const handleLogin = () => {
+    console.log('Login button clicked');
+    // Try direct form submission as a workaround
+    const form = document.createElement('form');
+    form.method = 'GET';
+    form.action = '/api/auth/spotify';
+    document.body.appendChild(form);
+    form.submit();
+  };
+
   return (
     <Button 
-      onClick={() => {
-        console.log('Login button clicked');
-        login();
-      }}
+      onClick={handleLogin}
       className={`bg-spotify-green hover:bg-spotify-green/90 text-black ${className}`}
     >
       <SpotifyLogo className="mr-2 h-4 w-4" />

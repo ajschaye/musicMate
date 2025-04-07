@@ -44,6 +44,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     })
   );
 
+  // Test endpoint to check Spotify API credentials
+  app.get("/api/auth/test", (req, res) => {
+    console.log('Testing Spotify auth configuration');
+    try {
+      res.json({
+        client_id_exists: !!process.env.SPOTIFY_CLIENT_ID,
+        client_secret_exists: !!process.env.SPOTIFY_CLIENT_SECRET,
+        redirect_uri: process.env.NODE_ENV === 'production' 
+          ? `https://${process.env.REPLIT_DOMAIN}/api/auth/spotify/callback`
+          : 'http://localhost:5000/api/auth/spotify/callback',
+        replit_domain: process.env.REPLIT_DOMAIN || 'not set'
+      });
+    } catch (error) {
+      console.error('Error testing Spotify auth:', error);
+      res.status(500).json({ error: 'Test failed' });
+    }
+  });
+  
   // Spotify auth routes
   app.get("/api/auth/spotify", (req, res) => {
     console.log('Spotify auth route hit');

@@ -45,6 +45,16 @@ export default function Home() {
           ]}
           onSuggestionClick={handleSuggestionClick}
         />
+        
+        {/* Debug link */}
+        <div className="mt-4">
+          <a 
+            href="/spotify-test" 
+            className="text-sm text-spotify-green hover:underline"
+          >
+            Debug Spotify Login
+          </a>
+        </div>
 
         {/* Conversation Area (initially empty) */}
         <div id="conversation-area" className="w-full mt-4">
