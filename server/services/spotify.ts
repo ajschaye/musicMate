@@ -4,11 +4,23 @@ import SpotifyWebApi from 'spotify-web-api-node';
 const CLIENT_ID = process.env.SPOTIFY_CLIENT_ID;
 const CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET;
 const DEFAULT_USER = process.env.SPOTIFY_DEFAULT_USER || 'ajschaye';
+const REDIRECT_URI = process.env.SPOTIFY_REDIRECT_URI || 'http://localhost:5000/api/spotify/callback';
+
+// Scopes for Spotify API access
+export const SPOTIFY_SCOPES = [
+  'user-read-private',
+  'user-read-email',
+  'streaming',
+  'user-read-playback-state',
+  'user-modify-playback-state',
+  'user-read-currently-playing'
+];
 
 // Create Spotify API instance with client credentials
 export const spotifyApi = new SpotifyWebApi({
   clientId: CLIENT_ID,
-  clientSecret: CLIENT_SECRET
+  clientSecret: CLIENT_SECRET,
+  redirectUri: REDIRECT_URI
 });
 
 let accessTokenExpirationTime: Date | null = null;
@@ -42,4 +54,58 @@ export async function initializeSpotifyApi(): Promise<void> {
 // Get the Spotify API client
 export function getSpotifyApi(): SpotifyWebApi {
   return spotifyApi;
+}
+
+// Generate a state value for OAuth security
+export function generateRandomString(length: number): string {
+  let text = '';
+  const possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+
+  for (let i = 0; i < length; i++) {
+    text += possible.charAt(Math.floor(Math.random() * possible.length));
+  }
+  return text;
+}
+
+// Get authorization URL for Spotify OAuth
+export function getAuthorizationUrl(): string {
+  const state = generateRandomString(16);
+  return spotifyApi.createAuthorizeURL(SPOTIFY_SCOPES, state);
+}
+
+// Exchange authorization code for access token and refresh token
+export async function exchangeCodeForToken(code: string): Promise<{
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+}> {
+  try {
+    const data = await spotifyApi.authorizationCodeGrant(code);
+    return {
+      accessToken: data.body.access_token,
+      refreshToken: data.body.refresh_token,
+      expiresIn: data.body.expires_in
+    };
+  } catch (error) {
+    console.error('Error exchanging code for token:', error);
+    throw error;
+  }
+}
+
+// Refresh access token using refresh token
+export async function refreshAccessToken(refreshToken: string): Promise<{
+  accessToken: string;
+  expiresIn: number;
+}> {
+  try {
+    spotifyApi.setRefreshToken(refreshToken);
+    const data = await spotifyApi.refreshAccessToken();
+    return {
+      accessToken: data.body.access_token,
+      expiresIn: data.body.expires_in
+    };
+  } catch (error) {
+    console.error('Error refreshing access token:', error);
+    throw error;
+  }
 }
