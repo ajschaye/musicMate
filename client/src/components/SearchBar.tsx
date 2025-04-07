@@ -4,18 +4,43 @@ import { ArrowRight } from "lucide-react";
 
 interface SearchBarProps {
   placeholder?: string;
+  value?: string;
+  onChange?: (value: string) => void;
+  onSearch?: (query: string) => void;
 }
 
-export default function SearchBar({ placeholder }: SearchBarProps) {
-  const [searchQuery, setSearchQuery] = useState("");
+export default function SearchBar({ 
+  placeholder, 
+  value: externalValue, 
+  onChange: externalOnChange,
+  onSearch: externalOnSearch
+}: SearchBarProps) {
+  const [internalValue, setInternalValue] = useState("");
+  
+  // Determine if we're using controlled or uncontrolled input
+  const isControlled = externalValue !== undefined;
+  const searchQuery = isControlled ? externalValue : internalValue;
 
   const handleSearchInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(e.target.value);
+    const newValue = e.target.value;
+    
+    // If externally controlled, call the onChange handler
+    if (isControlled) {
+      externalOnChange?.(newValue);
+    } else {
+      // Otherwise update internal state
+      setInternalValue(newValue);
+    }
   };
 
   const handleSearch = () => {
-    // Will be implemented to submit search query
-    console.log("Searching for:", searchQuery);
+    // Call external search handler if provided
+    if (externalOnSearch) {
+      externalOnSearch(searchQuery);
+    } else {
+      // Default behavior
+      console.log("Searching for:", searchQuery);
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import SearchBar from "@/components/SearchBar";
 import SpotifyLogo from "@/components/SpotifyLogo";
@@ -6,10 +7,18 @@ import SpotifyLoginButton from "@/components/SpotifyLoginButton";
 
 export default function Home() {
   const { isAuthenticated } = useAuth();
+  const [searchQuery, setSearchQuery] = useState("");
   
   const handleSuggestionClick = (suggestion: string) => {
-    // Will be implemented to populate search input with the suggestion
+    // Set the search query to the suggestion text
+    setSearchQuery(suggestion);
     console.log("Suggestion clicked:", suggestion);
+  };
+  
+  const handleSearch = (query: string) => {
+    // This will be implemented to handle the search functionality
+    console.log("Search executed for:", query);
+    // Here we would trigger API calls to Spotify
   };
 
   return (
@@ -43,7 +52,12 @@ export default function Home() {
         </div>
 
         {/* Search Input */}
-        <SearchBar placeholder="Try 'Play Levitating by Dua Lipa'" />
+        <SearchBar 
+          placeholder="Try 'Play Levitating by Dua Lipa'" 
+          value={searchQuery}
+          onChange={setSearchQuery}
+          onSearch={handleSearch}
+        />
 
         {/* Suggestion Chips */}
         <SuggestionChips
