@@ -99,45 +99,14 @@ export default function Home() {
         uri: trackDetails.uri || `spotify:track:${track.id}`
       };
       
-      // If user has Spotify authenticated, offer to play full song
+      // If user has Spotify authenticated, automatically use full track playback
       if (spotifyToken) {
-        // If preview URL is not available, default to using Spotify Web Player
-        if (!trackDetails.preview_url) {
-          toast({
-            title: "No preview available",
-            description: "Playing full track with Spotify Premium",
-          });
-          setIsUsingSpotifyPlayer(true);
-        } else {
-          // Otherwise, ask user which player they want to use
-          toast({
-            title: "Choose playback mode",
-            description: "Play preview or full track (requires Premium)",
-            action: (
-              <div className="flex space-x-2">
-                <button
-                  className="px-3 py-1 bg-green-600 text-white rounded text-xs"
-                  onClick={() => {
-                    setIsUsingSpotifyPlayer(true);
-                  }}
-                >
-                  Full Track
-                </button>
-                <button
-                  className="px-3 py-1 bg-gray-200 text-gray-800 rounded text-xs"
-                  onClick={() => {
-                    setIsUsingSpotifyPlayer(false);
-                  }}
-                >
-                  Preview
-                </button>
-              </div>
-            )
-          });
-          
-          // Default to preview player
-          setIsUsingSpotifyPlayer(false);
-        }
+        // Always use Spotify Web Player for authenticated users
+        toast({
+          title: "Playing full track",
+          description: "Using Spotify Premium playback",
+        });
+        setIsUsingSpotifyPlayer(true);
       } else {
         // Not authenticated, just use the preview player
         setIsUsingSpotifyPlayer(false);
