@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
-import { Mic, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 interface SearchBarProps {
   placeholder?: string;
@@ -16,11 +16,6 @@ export default function SearchBar({ placeholder }: SearchBarProps) {
   const handleSearch = () => {
     // Will be implemented to submit search query
     console.log("Searching for:", searchQuery);
-  };
-
-  const handleVoiceSearch = () => {
-    // Will be implemented for voice input
-    console.log("Voice search activated");
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -42,13 +37,6 @@ export default function SearchBar({ placeholder }: SearchBarProps) {
           className="border-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 py-2 px-4"
         />
         <div className="flex items-center pr-4">
-          <button
-            className="text-gray-400 hover:text-black p-2 rounded-full"
-            onClick={handleVoiceSearch}
-            title="Voice search"
-          >
-            <Mic className="h-6 w-6" />
-          </button>
           <button
             className="text-gray-400 hover:text-black p-2 rounded-full"
             onClick={handleSearch}
