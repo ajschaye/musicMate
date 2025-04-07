@@ -31,7 +31,7 @@ export default function Home() {
         {/* Spotify Logo and Title */}
         <div className="flex flex-col items-center mb-8">
           <SpotifyLogo className="w-16 h-16 text-primary mb-4" />
-          <h1 className="text-4xl font-bold text-black mb-1">Spotify Chat</h1>
+          <h1 className="text-4xl font-bold text-black mb-1">MusicMate for Spotify</h1>
           <p className="text-gray-500 text-center">Ask for any song, artist, or genre</p>
         </div>
 
