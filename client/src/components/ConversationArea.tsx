@@ -86,7 +86,8 @@ export default function ConversationArea({
       // Add the user's query as a message
       addMessage('user', query);
       
-      // Add a feedback message based on command type
+      // Add a feedback message based on command type - simplified to just show the search term
+      // without adding "I found X results" message later
       if (commandType === 'play') {
         addMessage('system', `Looking for tracks to play matching "${query.replace(/^play\s+/i, '')}"...`);
       } else if (commandType === 'find') {
@@ -108,17 +109,9 @@ export default function ConversationArea({
     } else if (commandType === 'play' && data.results.tracks.length > 0) {
       // For play commands with results, the actual play message is added in handlePlay
       // which is called automatically from the parent component
-    } else if (data.results.tracks.length > 0 || 
-               data.results.artists.length > 0 || 
-               data.results.albums.length > 0 || 
-               data.results.playlists.length > 0) {
-      // Just confirm that we found results
-      const totalResults = data.results.tracks.length + 
-                           data.results.artists.length + 
-                           data.results.albums.length + 
-                           data.results.playlists.length;
-      addMessage('system', `I found ${totalResults} results for "${query}".`);
-    }
+    } 
+    // Removed the results count message as requested by user
+    // This eliminates the gap between the initial message and the search results
     
     // Multiple scroll attempts when search results load, increasing resilience
     const scrollAttempts = [50, 200, 500, 800]; // Try multiple times for different load patterns

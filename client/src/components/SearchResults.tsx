@@ -319,9 +319,7 @@ export default function SearchResults({
         <>
           <div className="px-4 py-3 border-b bg-gray-50">
             <h3 className="text-sm font-medium">Here's what I found for "{query}"</h3>
-            <p className="text-xs text-gray-500 mt-1">
-              {totalResults} results across {Object.entries(results).filter(([_, items]) => items?.length > 0).length} categories
-            </p>
+            {/* Removed result count as requested by user */}
           </div>
           
           <div className="flex p-2 gap-1.5 overflow-x-auto bg-gray-50/80 border-b">

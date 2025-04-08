@@ -130,10 +130,7 @@ export default function SpotifyWebPlayer({
       setIsActive(true);
       setPlayer(newPlayer);
       
-      toast({
-        title: "Player Ready",
-        description: "Spotify player is ready. You can now play full tracks.",
-      });
+      // Removed toast notification as requested by user
       
       // If we have a track URI, start playback
       if (trackUri) {
