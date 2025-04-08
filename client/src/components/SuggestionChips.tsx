@@ -1,28 +1,29 @@
+
+import React from 'react';
+
 interface SuggestionChipsProps {
-  title?: string;
-  suggestions: string[];
   onSuggestionClick: (suggestion: string) => void;
 }
 
-export default function SuggestionChips({
-  title,
-  suggestions,
-  onSuggestionClick,
-}: SuggestionChipsProps) {
+const suggestions = [
+  "Create a chill playlist",
+  "Show me some jazz",
+  "Play something upbeat",
+  "Find classical music"
+];
+
+export default function SuggestionChips({ onSuggestionClick }: SuggestionChipsProps) {
   return (
-    <div className="mb-8">
-      {title && <p className="text-gray-500 text-center mb-4">{title}</p>}
-      <div className="flex flex-wrap justify-center gap-2">
-        {suggestions.map((suggestion, index) => (
-          <button
-            key={index}
-            className="bg-gray-100 px-4 py-2 rounded-full text-black text-sm font-medium hover:bg-gray-200 transition-all duration-200 hover:scale-[1.02]"
-            onClick={() => onSuggestionClick(suggestion)}
-          >
-            {suggestion}
-          </button>
-        ))}
-      </div>
+    <div className="flex flex-wrap gap-2 mt-4">
+      {suggestions.map((suggestion) => (
+        <button
+          key={suggestion}
+          className="bg-gray-100 hover:bg-gray-200 text-gray-800 px-4 py-2 rounded-full text-sm transition-colors"
+          onClick={() => onSuggestionClick(suggestion)}
+        >
+          {suggestion}
+        </button>
+      ))}
     </div>
   );
 }
