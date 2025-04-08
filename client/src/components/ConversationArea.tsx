@@ -40,15 +40,83 @@ export default function ConversationArea({
   const { toast } = useToast();
   const [messages, setMessages] = useState<Message[]>([]);
   
+  // Parse query for commands (play, find, etc.)
+  const parseQueryCommand = (query: string) => {
+    const playPattern = /^play\s+(.+)/i;
+    const findPattern = /^find\s+(.+)/i;
+    
+    if (playPattern.test(query)) {
+      return 'play';
+    } else if (findPattern.test(query)) {
+      return 'find';
+    }
+    
+    return 'search';
+  };
+  
+  // Detect command type for UI messaging
+  const commandType = query ? parseQueryCommand(query) : 'search';
+  
+  // Add message based on search query
+  const addSearchMessages = (query: string) => {
+    if (messages.length === 0 || messages[messages.length - 1].content !== query) {
+      // Add the user's query as a message
+      addMessage('user', query);
+      
+      // Add a feedback message based on command type
+      if (commandType === 'play') {
+        addMessage('system', `Looking for tracks to play matching "${query.replace(/^play\s+/i, '')}"...`);
+      } else if (commandType === 'find') {
+        addMessage('system', `Searching for "${query.replace(/^find\s+/i, '')}"...`);
+      } else {
+        addMessage('system', `Searching for "${query}"...`);
+      }
+    }
+  };
+  
+  // Handle search result messages
+  const handleSearchResults = (data: SearchResponse) => {
+    // Handle empty results with a message
+    if (data.results.tracks.length === 0 && 
+        data.results.artists.length === 0 && 
+        data.results.albums.length === 0 && 
+        data.results.playlists.length === 0) {
+      addMessage('system', `Sorry, I couldn't find any results for "${query}".`);
+    } else if (commandType === 'play' && data.results.tracks.length > 0) {
+      // For play commands with results, the actual play message is added in handlePlay
+      // which is called automatically from the parent component
+    } else if (data.results.tracks.length > 0 || 
+               data.results.artists.length > 0 || 
+               data.results.albums.length > 0 || 
+               data.results.playlists.length > 0) {
+      // Just confirm that we found results
+      const totalResults = data.results.tracks.length + 
+                           data.results.artists.length + 
+                           data.results.albums.length + 
+                           data.results.playlists.length;
+      addMessage('system', `I found ${totalResults} results for "${query}".`);
+    }
+  };
+
   // Execute the search query if there's a valid query
   const searchQuery = useQuery<SearchResponse>({ 
     queryKey: ['/api/spotify/search', query], 
     queryFn: async () => {
       if (!query.trim()) return { query: '', results: { tracks: [], artists: [], albums: [], playlists: [] } };
-      return await apiRequest({ 
+      
+      // Add appropriate messages to the conversation
+      addSearchMessages(query);
+      
+      // Execute the search
+      const response = await apiRequest<SearchResponse>({ 
         url: `/api/spotify/search?q=${encodeURIComponent(query)}`, 
         method: 'GET' 
       });
+      
+      // Handle the search results
+      handleSearchResults(response);
+      
+      return response;
     },
     enabled: Boolean(query.trim() && isSearching)
   });
@@ -98,10 +166,13 @@ export default function ConversationArea({
   const renderSearchResults = () => {
     if (!searchQuery.data || !isSearching) return null;
     
+    // Ensure we're working with the correct data structure
+    const data = searchQuery.data as SearchResponse;
+    
     return (
       <SearchResults 
-        query={searchQuery.data.query} 
-        results={searchQuery.data.results}
+        query={data.query} 
+        results={data.results}
         onPlay={handlePlay}
       />
     );

@@ -144,12 +144,102 @@ export default function Home() {
     console.log("Suggestion clicked:", suggestion);
   };
   
-  const handleSearch = (query: string) => {
+  // Parse query for command patterns like "play [song name]"
+  const parseQueryCommand = (query: string) => {
+    const playPattern = /^play\s+(.+)/i;
+    const findPattern = /^find\s+(.+)/i;
+    
+    // Check for play command
+    const playMatch = query.match(playPattern);
+    if (playMatch) {
+      console.log("Play command detected:", playMatch[1]);
+      return {
+        command: 'play',
+        searchTerm: playMatch[1]
+      };
+    }
+    
+    // Check for find command
+    const findMatch = query.match(findPattern);
+    if (findMatch) {
+      console.log("Find command detected:", findMatch[1]);
+      return {
+        command: 'find',
+        searchTerm: findMatch[1]
+      };
+    }
+    
+    // No specific command found, return the query as a basic search
+    return {
+      command: 'search',
+      searchTerm: query
+    };
+  };
+  
+  // Handle automatic play after search results are fetched
+  const handleAutoPlay = async (searchTerm: string) => {
+    try {
+      console.log("Auto-playing search term:", searchTerm);
+      
+      // First, perform the search to get results
+      const response = await fetch(`/api/spotify/search?q=${encodeURIComponent(searchTerm)}`);
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch search results');
+      }
+      
+      const searchData = await response.json();
+      
+      // Check if we got any tracks back
+      if (searchData.results.tracks && searchData.results.tracks.length > 0) {
+        // Get the first track
+        const topTrack = searchData.results.tracks[0];
+        console.log("Auto-playing top track:", topTrack.name);
+        
+        // Play the track
+        handlePlay(topTrack);
+        
+        // Return true to indicate successful auto-play
+        return true;
+      } else {
+        console.log("No tracks found for auto-play");
+        return false;
+      }
+    } catch (error) {
+      console.error("Error in auto-play:", error);
+      return false;
+    }
+  };
+
+  const handleSearch = async (query: string) => {
     if (!query.trim()) return;
     
     console.log("Search executed for:", query);
-    setActiveQuery(query);
-    setIsSearching(true);
+    
+    // Parse the query for commands
+    const { command, searchTerm } = parseQueryCommand(query);
+    
+    // Handle different command types
+    if (command === 'play') {
+      // Set the active query right away for UI feedback
+      setActiveQuery(query);
+      setIsSearching(true);
+      
+      // Attempt to auto-play the song
+      const autoPlaySuccess = await handleAutoPlay(searchTerm);
+      
+      // If auto-play failed, we'll still have the search results shown
+      if (!autoPlaySuccess) {
+        toast({
+          title: "Couldn't auto-play",
+          description: `No matching tracks found for "${searchTerm}"`,
+        });
+      }
+    } else {
+      // Just a regular search
+      setActiveQuery(query);
+      setIsSearching(true);
+    }
   };
   
   const handleClearConversation = () => {
@@ -288,9 +378,10 @@ export default function Home() {
         <SuggestionChips
           title="Try asking for:"
           suggestions={[
+            "Play Bohemian Rhapsody",
             "Play some 2000s R&B",
             "Find top pop songs",
-            "Create a chill playlist"
+            "Find songs by Taylor Swift"
           ]}
           onSuggestionClick={handleSuggestionClick}
         />
