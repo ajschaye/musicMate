@@ -1,5 +1,5 @@
 
-# Spotify Chat Assistant
+# MusicMate
 
 A web application that combines Spotify integration with a chat interface.
 
