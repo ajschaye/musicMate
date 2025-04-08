@@ -7,6 +7,7 @@ import AudioPlayer from "@/components/AudioPlayer";
 import SpotifyWebPlayer from "@/components/SpotifyWebPlayer";
 import SpotifyLoginButton from "@/components/SpotifyLoginButton";
 import { useToast } from "@/hooks/use-toast";
+import { Bot } from "lucide-react";
 
 // Define interface for the track object to be used with AudioPlayer
 interface SpotifyTrack {
@@ -233,12 +234,10 @@ export default function Home() {
       // Attempt to auto-play the song
       const autoPlaySuccess = await handleAutoPlay(searchTerm);
       
-      // If auto-play failed, we'll still have the search results shown
+      // If auto-play failed, we'll just show the search results without a toast
+      // This helps keep notifications minimal per user request
       if (!autoPlaySuccess) {
-        toast({
-          title: "Couldn't auto-play",
-          description: `No matching tracks found for "${searchTerm}"`,
-        });
+        console.log(`No matching tracks found for "${searchTerm}"`);
       }
     } else {
       // Just a regular search
@@ -288,10 +287,8 @@ export default function Home() {
         // If user has Spotify authenticated, automatically use full track playback
         if (spotifyToken) {
           // Always use Spotify Web Player for authenticated users
-          toast({
-            title: "Playing full track",
-            description: "Using Spotify Premium playback",
-          });
+          // Don't show toast per user request - only show login prompts
+          console.log("Using Spotify Premium playback");
           setIsUsingSpotifyPlayer(true);
         } else {
           // Not authenticated, just use the preview player
@@ -366,23 +363,30 @@ export default function Home() {
       
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Welcome Message - only show if no messages yet */}
+        {/* Always show chat interface, even when empty */}
         {!isSearching && !activeQuery && (
-          <div className="flex flex-col items-center justify-center p-8 h-full">
-            <SpotifyLogo className="w-20 h-20 text-primary mb-6 opacity-75" />
-            <h2 className="text-2xl font-bold text-center mb-2">Welcome to MusicMate!</h2>
-            <p className="text-gray-500 text-center mb-8">
-              Your AI-powered music companion. Ask me to play music or find songs for you.
-            </p>
+          <div className="flex flex-col items-center justify-start p-8">
+            <div className="flex bg-gray-50 border-b border-t border-gray-100 py-6 w-full mb-4">
+              <div className="max-w-3xl mx-auto w-full px-4 sm:px-6 flex">
+                <div className="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                  <Bot className="w-5 h-5" />
+                </div>
+                <div className="flex-1">
+                  <p className="font-medium mb-1">MusicMate</p>
+                  <div className="prose">
+                    <p>Hi there! I'm your music assistant. You can ask me to play songs, find artists, or discover new music. Try typing something like "Play Taylor Swift" to get started!</p>
+                  </div>
+                </div>
+              </div>
+            </div>
             
             {/* Suggestion Chips */}
             <SuggestionChips
-              title="Try asking for:"
               suggestions={[
+                "Play Taylor Swift",
                 "Play Bohemian Rhapsody",
-                "Play some 2000s R&B",
                 "Find top pop songs",
-                "Find songs by Taylor Swift"
+                "Play some 2000s R&B"
               ]}
               onSuggestionClick={handleSuggestionClick}
             />
@@ -413,10 +417,14 @@ export default function Home() {
         }}>
           <div className="max-w-3xl mx-auto">
             <SearchBar 
-              placeholder="Type a message or try 'Play Levitating by Dua Lipa'" 
+              placeholder="Type a message or try 'Play Taylor Swift'" 
               value={searchQuery}
               onChange={setSearchQuery}
-              onSearch={handleSearch}
+              onSearch={(query) => {
+                handleSearch(query);
+                // Clear search query after submission
+                setSearchQuery('');
+              }}
             />
           </div>
         </div>
