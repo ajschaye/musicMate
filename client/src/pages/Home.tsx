@@ -47,6 +47,7 @@ export default function Home() {
   // Function to save track and search state to localStorage
   const saveStateBeforeAuth = (track: SpotifyTrack, query: string) => {
     try {
+      // Store all the track and auth details
       localStorage.setItem('lastTrack', JSON.stringify(track));
       localStorage.setItem('lastSearch', query);
       localStorage.setItem('isAuthenticating', 'true');
@@ -56,6 +57,17 @@ export default function Home() {
     } catch (error) {
       console.error("Error saving state to localStorage:", error);
     }
+  };
+  
+  // Function to clear toast notifications - useful after auth redirect
+  const clearAllToasts = () => {
+    // Get all toast elements and remove them
+    const toastElements = document.querySelectorAll('[role="status"]');
+    toastElements.forEach(el => {
+      if (el.parentNode) {
+        el.parentNode.removeChild(el);
+      }
+    });
   };
   
   // Check if user is authenticated with Spotify
@@ -71,29 +83,40 @@ export default function Home() {
           // Check if we were in authentication process
           const isAuthenticating = localStorage.getItem('isAuthenticating') === 'true';
           
+          // Always clear any lingering toasts after authentication/redirect
+          clearAllToasts();
+          
           if (isAuthenticating) {
             // Get saved track and search from localStorage
             const savedTrackStr = localStorage.getItem('lastTrack');
             const savedSearch = localStorage.getItem('lastSearch');
+            const useSpotifyPlayer = localStorage.getItem('useSpotifyPlayer') === 'true';
+            
+            // Immediately mark that we want to use the Spotify Web Player
+            if (useSpotifyPlayer) {
+              setIsUsingSpotifyPlayer(true);
+            }
             
             if (savedTrackStr) {
               try {
                 const savedTrack = JSON.parse(savedTrackStr) as SpotifyTrack;
                 console.log("Restoring playback after authentication for track:", savedTrack.name);
                 
-                // Restore track playback with Spotify Player since we're authenticated
-                setTimeout(() => {
-                  console.log("Using Spotify Web Player for restored track after auth");
-                  // Set isUsingSpotifyPlayer first, then handlePlay to ensure Spotify player is used
-                  setIsUsingSpotifyPlayer(true);
-                  handlePlay(savedTrack);
-                }, 500); // Small delay to ensure component is ready
-                
-                // Restore search if available
+                // Restore search if available (do this first to ensure UI is updated)
                 if (savedSearch && activeQuery !== savedSearch) {
                   setActiveQuery(savedSearch);
                   setIsSearching(true);
                 }
+                
+                // Restore track playback with Spotify Player since we're authenticated
+                // Use a longer delay to make sure everything is ready
+                setTimeout(() => {
+                  console.log("Using Spotify Web Player for restored track after auth");
+                  // Force the Spotify Web Player mode and play the track
+                  // Instead of setting state directly, use the forceUseSpotifyPlayer parameter
+                  // This ensures consistent state between the player type and track being played
+                  handlePlay(savedTrack, true);
+                }, 700); 
               } catch (error) {
                 console.error("Error parsing saved track:", error);
               }
@@ -135,8 +158,14 @@ export default function Home() {
   };
 
   // Handle playing a track
-  const handlePlay = async (track: SpotifyTrack) => {
+  const handlePlay = async (track: SpotifyTrack, forceUseSpotifyPlayer?: boolean) => {
     try {
+      // If we're passing in a force flag, respect it immediately
+      if (forceUseSpotifyPlayer !== undefined) {
+        console.log("Forcing Spotify player mode to:", forceUseSpotifyPlayer);
+        setIsUsingSpotifyPlayer(forceUseSpotifyPlayer);
+      }
+      
       // Fetch detailed track information to get the preview URL
       console.log(`Fetching detailed track information for: ${track.id}`);
       const response = await fetch(`/api/spotify/track/${track.id}`);
@@ -155,36 +184,42 @@ export default function Home() {
         uri: trackDetails.uri || `spotify:track:${track.id}`
       };
       
-      // If user has Spotify authenticated, automatically use full track playback
-      if (spotifyToken) {
-        // Always use Spotify Web Player for authenticated users
-        toast({
-          title: "Playing full track",
-          description: "Using Spotify Premium playback",
-        });
-        setIsUsingSpotifyPlayer(true);
-      } else {
-        // Not authenticated, just use the preview player
-        setIsUsingSpotifyPlayer(false);
-        
-        // If no preview available, show a message and save the current track for later
-        if (!trackDetails.preview_url) {
-          // Save the current track and search for restoration after login
-          saveStateBeforeAuth(trackWithDetails, activeQuery);
-          
+      // If force flag wasn't set, determine playback mode based on authentication
+      if (forceUseSpotifyPlayer === undefined) {
+        // If user has Spotify authenticated, automatically use full track playback
+        if (spotifyToken) {
+          // Always use Spotify Web Player for authenticated users
           toast({
-            title: "No preview available",
-            description: "Log in with Spotify Premium to play full tracks",
-            action: (
-              <SpotifyLoginButton 
-                className="py-1 px-3 text-xs" 
-                onBeforeLogin={() => {
-                  console.log("Saving track for after login:", trackWithDetails.name);
-                  saveStateBeforeAuth(trackWithDetails, activeQuery);
-                }}
-              />
-            )
+            title: "Playing full track",
+            description: "Using Spotify Premium playback",
           });
+          setIsUsingSpotifyPlayer(true);
+        } else {
+          // Not authenticated, just use the preview player
+          setIsUsingSpotifyPlayer(false);
+          
+          // If no preview available, show a message and save the current track for later
+          if (!trackDetails.preview_url) {
+            // Save the current track and search for restoration after login
+            saveStateBeforeAuth(trackWithDetails, activeQuery);
+            
+            // Make sure there are no existing toasts
+            clearAllToasts();
+            
+            toast({
+              title: "No preview available",
+              description: "Log in with Spotify Premium to play full tracks",
+              action: (
+                <SpotifyLoginButton 
+                  className="py-1 px-3 text-xs" 
+                  onBeforeLogin={() => {
+                    console.log("Saving track for after login:", trackWithDetails.name);
+                    saveStateBeforeAuth(trackWithDetails, activeQuery);
+                  }}
+                />
+              )
+            });
+          }
         }
       }
       

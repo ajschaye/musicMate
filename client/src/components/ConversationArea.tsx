@@ -28,7 +28,7 @@ interface ConversationAreaProps {
   query: string;
   isSearching: boolean;
   onClearConversation: () => void;
-  onPlay?: (track: any) => void;
+  onPlay?: (track: any, forceUseSpotifyPlayer?: boolean) => void;
 }
 
 export default function ConversationArea({ 
