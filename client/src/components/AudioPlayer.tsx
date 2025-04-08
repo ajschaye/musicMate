@@ -154,14 +154,14 @@ export default function AudioPlayer({ track, onClose }: AudioPlayerProps) {
   // If no track or no preview_url, show message
   if (!track || !track.preview_url) {
     return (
-      <Card className="fixed bottom-0 left-0 right-0 p-4 z-10 bg-white border-t">
+      <div className="py-3 px-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center">
             {track && track.album && track.album.images && track.album.images.length > 0 && (
               <img 
                 src={getImage()} 
                 alt={track.name}
-                className="w-12 h-12 rounded mr-3"
+                className="w-12 h-12 rounded mr-3 bg-gray-100"
               />
             )}
             <div>
@@ -198,12 +198,12 @@ export default function AudioPlayer({ track, onClose }: AudioPlayerProps) {
             </Button>
           </div>
         </div>
-      </Card>
+      </div>
     );
   }
 
   return (
-    <Card className="fixed bottom-0 left-0 right-0 p-4 z-10 bg-white border-t">
+    <div className="py-3 px-4">
       <audio 
         ref={audioRef}
         onTimeUpdate={handleTimeUpdate}
@@ -217,7 +217,7 @@ export default function AudioPlayer({ track, onClose }: AudioPlayerProps) {
             <img 
               src={getImage()} 
               alt={track.name}
-              className="w-12 h-12 rounded mr-3"
+              className="w-12 h-12 rounded mr-3 bg-gray-100"
             />
             <div>
               <p className="text-md font-medium">{track.name}</p>
@@ -296,6 +296,6 @@ export default function AudioPlayer({ track, onClose }: AudioPlayerProps) {
           </Button>
         </div>
       </div>
-    </Card>
+    </div>
   );
 }

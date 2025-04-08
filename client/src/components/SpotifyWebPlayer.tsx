@@ -224,7 +224,7 @@ export default function SpotifyWebPlayer({
   // Show error message if there's an error
   if (error) {
     return (
-      <Card className="fixed bottom-0 left-0 right-0 p-4 z-10 bg-white border-t shadow-lg">
+      <div className="py-3 px-4">
         <div className="flex flex-col space-y-2">
           <div className="text-red-600 font-medium">Error</div>
           <p className="text-sm">{error}</p>
@@ -242,14 +242,14 @@ export default function SpotifyWebPlayer({
             </Button>
           </div>
         </div>
-      </Card>
+      </div>
     );
   }
 
   // Show loading state while player initializes
   if (!isActive || !currentTrack) {
     return (
-      <Card className="fixed bottom-0 left-0 right-0 p-4 z-10 bg-white border-t shadow-lg">
+      <div className="py-3 px-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center">
             <div className="animate-pulse mr-3 h-12 w-12 rounded bg-gray-200"></div>
@@ -262,13 +262,13 @@ export default function SpotifyWebPlayer({
             Close
           </Button>
         </div>
-      </Card>
+      </div>
     );
   }
 
   // Render player once it's active and has a track
   return (
-    <Card className="fixed bottom-0 left-0 right-0 p-4 z-10 bg-white border-t shadow-lg">
+    <div className="py-3 px-4">
       <div className="flex flex-col space-y-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center">
@@ -276,7 +276,7 @@ export default function SpotifyWebPlayer({
               <img 
                 src={currentTrack.album.images[0].url} 
                 alt={currentTrack.album.name}
-                className="w-12 h-12 rounded mr-3"
+                className="w-12 h-12 rounded mr-3 bg-gray-100"
               />
             )}
             <div>
@@ -342,6 +342,6 @@ export default function SpotifyWebPlayer({
           </Button>
         </div>
       </div>
-    </Card>
+    </div>
   );
 }

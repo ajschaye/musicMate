@@ -330,7 +330,7 @@ export default function Home() {
   return (
     <div className="flex flex-col h-screen">
       {/* Fixed Header with Spotify branding and login */}
-      <header className="bg-white border-b border-gray-200 py-3 px-4 flex items-center justify-between">
+      <header className="bg-white border-b border-gray-200 py-3 px-4 flex items-center justify-between z-10">
         <div className="flex items-center">
           <SpotifyLogo className="w-8 h-8 text-primary mr-3" />
           <h1 className="text-xl font-bold">MusicMate for Spotify</h1>
@@ -380,8 +380,13 @@ export default function Home() {
           </div>
         )}
         
-        {/* Conversation Area */}
-        <div className="flex-1 overflow-y-auto px-4 pt-4 pb-4">
+        {/* Conversation Area - adjust padding to account for player height when active */}
+        <div 
+          className="flex-1 overflow-y-auto px-4 pt-4" 
+          style={{ 
+            paddingBottom: currentTrack ? "calc(4rem + 80px)" : "4rem" 
+          }}
+        >
           <div className="max-w-3xl mx-auto">
             <ConversationArea 
               query={activeQuery} 
@@ -393,7 +398,9 @@ export default function Home() {
         </div>
         
         {/* Search Input - Fixed at Bottom */}
-        <div className="border-t border-gray-200 bg-white p-4">
+        <div className="border-t border-gray-200 bg-white p-4 fixed bottom-0 left-0 right-0 z-10" style={{ 
+          bottom: currentTrack ? "80px" : "0" 
+        }}>
           <div className="max-w-3xl mx-auto">
             <SearchBar 
               placeholder="Type a message or try 'Play Levitating by Dua Lipa'" 
@@ -405,22 +412,24 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Player Components */}
+      {/* Player Components - Always at bottom */}
       {currentTrack && (
-        isUsingSpotifyPlayer && spotifyToken ? (
-          // Spotify Web Player for Premium users
-          <SpotifyWebPlayer 
-            accessToken={spotifyToken}
-            trackUri={currentTrack.uri}
-            onClose={handleClosePlayer}
-          />
-        ) : (
-          // Regular Audio Player for previews
-          <AudioPlayer 
-            track={currentTrack} 
-            onClose={handleClosePlayer}
-          />
-        )
+        <div className="fixed bottom-0 left-0 right-0 z-20 border-t border-gray-200 bg-white shadow-md">
+          {isUsingSpotifyPlayer && spotifyToken ? (
+            // Spotify Web Player for Premium users
+            <SpotifyWebPlayer 
+              accessToken={spotifyToken}
+              trackUri={currentTrack.uri}
+              onClose={handleClosePlayer}
+            />
+          ) : (
+            // Regular Audio Player for previews
+            <AudioPlayer 
+              track={currentTrack} 
+              onClose={handleClosePlayer}
+            />
+          )}
+        </div>
       )}
     </div>
   );

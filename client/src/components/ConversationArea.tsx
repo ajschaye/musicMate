@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useQuery } from '@tanstack/react-query';
 import SearchResults from '@/components/SearchResults';
@@ -31,6 +31,9 @@ interface ConversationAreaProps {
   onPlay?: (track: any, forceUseSpotifyPlayer?: boolean) => void;
 }
 
+// Constants for localStorage keys
+const MESSAGES_STORAGE_KEY = 'musicmate_conversation_messages';
+
 export default function ConversationArea({ 
   query, 
   isSearching, 
@@ -38,7 +41,20 @@ export default function ConversationArea({
   onPlay
 }: ConversationAreaProps) {
   const { toast } = useToast();
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<Message[]>(() => {
+    // Try to load messages from localStorage on initial render
+    if (typeof window !== 'undefined') {
+      const savedMessages = localStorage.getItem(MESSAGES_STORAGE_KEY);
+      if (savedMessages) {
+        try {
+          return JSON.parse(savedMessages);
+        } catch (e) {
+          console.error('Failed to parse saved messages:', e);
+        }
+      }
+    }
+    return [];
+  });
   
   // Parse query for commands (play, find, etc.)
   const parseQueryCommand = (query: string) => {
@@ -135,6 +151,20 @@ export default function ConversationArea({
       // Add a message to the conversation
       addMessage('system', `I'd play "${item.name}" for you, but that feature is still in development. Check back soon!`);
     }
+  };
+  
+  // Save messages to localStorage whenever they change
+  useEffect(() => {
+    if (messages.length > 0) {
+      localStorage.setItem(MESSAGES_STORAGE_KEY, JSON.stringify(messages));
+    }
+  }, [messages]);
+  
+  // Handle clear conversation
+  const handleClearConversation = () => {
+    setMessages([]);
+    localStorage.removeItem(MESSAGES_STORAGE_KEY);
+    onClearConversation();
   };
   
   // Add a message to the conversation
@@ -248,7 +278,7 @@ export default function ConversationArea({
             <Button 
               variant="outline" 
               size="sm"
-              onClick={onClearConversation}
+              onClick={handleClearConversation}
               className="border border-gray-200 shadow-sm"
             >
               Clear Conversation
