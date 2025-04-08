@@ -3,7 +3,7 @@ import SpotifyWebApi from 'spotify-web-api-node';
 // Constants for Spotify API
 const CLIENT_ID = process.env.SPOTIFY_CLIENT_ID;
 const CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET;
-const DEFAULT_USER = process.env.SPOTIFY_DEFAULT_USER || 'ajschaye';
+const DEFAULT_USER = process.env.SPOTIFY_DEFAULT_USER;
 const REDIRECT_URI = process.env.SPOTIFY_REDIRECT_URI || 'http://localhost:5000/api/auth/spotify/callback';
 
 // Adjust for domain in production

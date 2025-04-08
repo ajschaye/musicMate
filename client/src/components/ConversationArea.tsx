@@ -174,6 +174,34 @@ export default function ConversationArea({
     }
   }, [messages]);
   
+  // Listen for external clear requests from localStorage
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === 'clear_conversation' && e.newValue === 'true') {
+        console.log("External request to clear conversation detected");
+        resetToWelcomeMessage();
+        localStorage.removeItem('clear_conversation');
+      }
+    };
+    
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
+  
+  // Function to reset to welcome message (used in multiple places)
+  const resetToWelcomeMessage = () => {
+    console.log("Resetting to welcome message");
+    const welcomeMessage: Message = {
+      id: 'welcome-' + Date.now(),
+      role: 'system',
+      content: "Hi there! I'm your music assistant. You can ask me to play songs, find artists, or discover new music. Try typing something like \"Play Taylor Swift\" to get started!",
+      timestamp: Date.now()
+    };
+    
+    setMessages([welcomeMessage]);
+    localStorage.setItem(MESSAGES_STORAGE_KEY, JSON.stringify([welcomeMessage]));
+  };
+  
   // Scroll to bottom whenever messages change, search results appear, or queries are processed
   useEffect(() => {
     // Use multiple timeouts to ensure scrolling happens even if rendering takes longer
@@ -239,14 +267,13 @@ export default function ConversationArea({
   
   // Handle clear conversation
   const handleClearConversation = () => {
-    // Reset to initial welcome message instead of empty array
-    setMessages([{
-      id: 'welcome',
-      role: 'system',
-      content: "Hi there! I'm your music assistant. You can ask me to play songs, find artists, or discover new music. Try typing something like \"Play Taylor Swift\" to get started!",
-      timestamp: Date.now()
-    }]);
+    // Reset to initial welcome message
+    resetToWelcomeMessage();
+    
+    // Clear all localStorage conversation data
     localStorage.removeItem(MESSAGES_STORAGE_KEY);
+    
+    // Also trigger the parent component's clear function
     onClearConversation();
   };
   

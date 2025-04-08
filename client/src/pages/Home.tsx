@@ -257,13 +257,15 @@ export default function Home() {
   };
 
   const handleClearConversation = () => {
+    // Reset UI state
     setIsSearching(false);
     setActiveQuery("");
     setSearchQuery("");
     setCurrentTrack(null);
     setIsUsingSpotifyPlayer(false);
     
-    // Clear all localStorage items related to conversation state
+    // Force clear of all localStorage related to conversation
+    console.log("Clearing conversation state including all messages");
     localStorage.removeItem('musicmate_conversation_messages');
     localStorage.removeItem('spotify_auth_in_progress');
     localStorage.removeItem('lastSearch');
@@ -271,7 +273,10 @@ export default function Home() {
     localStorage.removeItem('lastTrack');
     localStorage.removeItem('useSpotifyPlayer');
     
-    console.log("Conversation and playback cleared completely");
+    // Trigger a browser refresh to completely clear the state
+    // This is the most reliable way to ensure all components reset
+    console.log("Forcing complete refresh for clean state");
+    window.location.reload();
   };
 
   // Handle playing a track
