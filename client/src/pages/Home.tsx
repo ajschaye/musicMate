@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import SearchBar from "@/components/SearchBar";
 import SpotifyLogo from "@/components/SpotifyLogo";
 import SuggestionChips from "@/components/SuggestionChips";
@@ -41,6 +41,11 @@ export default function Home() {
   const [isUsingSpotifyPlayer, setIsUsingSpotifyPlayer] = useState(false);
   const { toast } = useToast();
   
+  // Refs to store last search and track for when user logs in
+  const lastSearchRef = useRef<string>("");
+  const lastTrackRef = useRef<SpotifyTrack | null>(null);
+  const isAuthenticatingRef = useRef<boolean>(false);
+  
   // Check if user is authenticated with Spotify
   useEffect(() => {
     const checkSpotifyAuth = async () => {
@@ -50,6 +55,23 @@ export default function Home() {
           const data = await response.json();
           setSpotifyToken(data.accessToken);
           console.log("Authenticated with Spotify");
+          
+          // If we were in the middle of authentication and have a saved track, restore playback
+          if (isAuthenticatingRef.current && lastTrackRef.current) {
+            console.log("Restoring playback after authentication");
+            handlePlay(lastTrackRef.current);
+            
+            // If we had an active search, restore it
+            if (lastSearchRef.current) {
+              if (activeQuery !== lastSearchRef.current) {
+                setActiveQuery(lastSearchRef.current);
+                setIsSearching(true);
+              }
+            }
+            
+            // Reset authentication flag
+            isAuthenticatingRef.current = false;
+          }
         }
       } catch (error) {
         console.log('Not authenticated with Spotify');
@@ -111,13 +133,28 @@ export default function Home() {
         // Not authenticated, just use the preview player
         setIsUsingSpotifyPlayer(false);
         
-        // If no preview available, show a message
+        // If no preview available, show a message and save the current track for later
         if (!trackDetails.preview_url) {
+          // Save the current track and search for restoration after login
+          lastTrackRef.current = trackWithDetails;
+          lastSearchRef.current = activeQuery;
+          
+          // Set authenticating flag so we know to restore state after login
+          isAuthenticatingRef.current = true;
+          
           toast({
             title: "No preview available",
             description: "Log in with Spotify Premium to play full tracks",
             action: (
-              <SpotifyLoginButton className="py-1 px-3 text-xs" />
+              <SpotifyLoginButton 
+                className="py-1 px-3 text-xs" 
+                onBeforeLogin={() => {
+                  console.log("Saving track for after login:", trackWithDetails.name);
+                  lastTrackRef.current = trackWithDetails;
+                  lastSearchRef.current = activeQuery;
+                  isAuthenticatingRef.current = true;
+                }}
+              />
             )
           });
         }
@@ -142,7 +179,17 @@ export default function Home() {
       {/* Header with Spotify login */}
       <div className="w-full max-w-3xl flex justify-end mb-4">
         {!spotifyToken ? (
-          <SpotifyLoginButton />
+          <SpotifyLoginButton 
+            onBeforeLogin={() => {
+              // If we have a current track, save it for after login
+              if (currentTrack) {
+                console.log("Saving current track before login from header button");
+                lastTrackRef.current = currentTrack;
+                lastSearchRef.current = activeQuery;
+                isAuthenticatingRef.current = true;
+              }
+            }}
+          />
         ) : (
           <div className="text-sm text-green-600 font-medium flex items-center">
             <span className="w-2 h-2 bg-green-600 rounded-full mr-2"></span>

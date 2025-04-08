@@ -6,12 +6,18 @@ import { useToast } from '@/hooks/use-toast';
 
 interface SpotifyLoginButtonProps {
   className?: string;
+  onBeforeLogin?: () => void; // New callback for saving state before login
 }
 
-export default function SpotifyLoginButton({ className }: SpotifyLoginButtonProps) {
+export default function SpotifyLoginButton({ className, onBeforeLogin }: SpotifyLoginButtonProps) {
   const { toast } = useToast();
   
   const handleLogin = () => {
+    // If there's a callback for saving state before login, call it
+    if (onBeforeLogin) {
+      onBeforeLogin();
+    }
+    
     // Show info toast about Spotify Premium
     toast({
       title: "Spotify Login",
