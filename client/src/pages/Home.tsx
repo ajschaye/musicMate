@@ -50,6 +50,8 @@ export default function Home() {
       localStorage.setItem('lastTrack', JSON.stringify(track));
       localStorage.setItem('lastSearch', query);
       localStorage.setItem('isAuthenticating', 'true');
+      // Also save that we want to use Spotify player after auth
+      localStorage.setItem('useSpotifyPlayer', 'true');
       console.log("Saved state to localStorage:", track.name, query);
     } catch (error) {
       console.error("Error saving state to localStorage:", error);
@@ -79,8 +81,11 @@ export default function Home() {
                 const savedTrack = JSON.parse(savedTrackStr) as SpotifyTrack;
                 console.log("Restoring playback after authentication for track:", savedTrack.name);
                 
-                // Restore track playback
+                // Restore track playback with Spotify Player since we're authenticated
                 setTimeout(() => {
+                  console.log("Using Spotify Web Player for restored track after auth");
+                  // Set isUsingSpotifyPlayer first, then handlePlay to ensure Spotify player is used
+                  setIsUsingSpotifyPlayer(true);
                   handlePlay(savedTrack);
                 }, 500); // Small delay to ensure component is ready
                 
@@ -98,6 +103,7 @@ export default function Home() {
             localStorage.removeItem('isAuthenticating');
             localStorage.removeItem('lastTrack');
             localStorage.removeItem('lastSearch');
+            localStorage.removeItem('useSpotifyPlayer');
           }
         }
       } catch (error) {
