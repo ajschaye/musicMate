@@ -53,6 +53,11 @@ export default function Home() {
       localStorage.setItem('isAuthenticating', 'true');
       // Also save that we want to use Spotify player after auth
       localStorage.setItem('useSpotifyPlayer', 'true');
+      
+      // Make sure we don't clear conversation messages 
+      // We don't need to do anything specific here as messages are stored with a different key
+      // and are loaded from localStorage by the ConversationArea component
+      
       console.log("Saved state to localStorage:", track.name, query);
     } catch (error) {
       console.error("Error saving state to localStorage:", error);
@@ -245,6 +250,8 @@ export default function Home() {
   const handleClearConversation = () => {
     setIsSearching(false);
     setActiveQuery("");
+    // Also remove saved messages from localStorage
+    localStorage.removeItem('musicmate_conversation_messages');
   };
 
   // Handle playing a track
@@ -398,7 +405,7 @@ export default function Home() {
         </div>
         
         {/* Search Input - Fixed at Bottom */}
-        <div className="border-t border-gray-200 bg-white p-4 fixed bottom-0 left-0 right-0 z-10" style={{ 
+        <div className="border-t border-gray-200 bg-white p-4 fixed bottom-0 left-0 right-0 z-30" style={{ 
           bottom: currentTrack ? "80px" : "0" 
         }}>
           <div className="max-w-3xl mx-auto">
