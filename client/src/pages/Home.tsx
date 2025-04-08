@@ -141,6 +141,16 @@ export default function Home() {
     };
 
     checkSpotifyAuth();
+    
+    // Clear conversation on page reload, but only if not coming from Spotify auth
+    const isAuthenticating = localStorage.getItem('isAuthenticating') === 'true';
+    const isAuthReturning = localStorage.getItem('spotify_auth_in_progress') === 'true';
+    
+    if (!isAuthenticating && !isAuthReturning) {
+      console.log("Normal page load - clearing conversation");
+      localStorage.removeItem('musicmate_conversation_messages');
+    }
+    
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -364,7 +374,7 @@ export default function Home() {
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Main conversation area */}
-        <div className="flex flex-col items-center justify-start p-8">
+        <div className="flex flex-col items-center justify-start p-8 w-full h-full overflow-hidden">
           <ConversationArea 
             query={activeQuery} 
             isSearching={isSearching}

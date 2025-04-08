@@ -120,14 +120,18 @@ export default function ConversationArea({
       addMessage('system', `I found ${totalResults} results for "${query}".`);
     }
     
-    // Extra scroll trigger when search results come in
-    setTimeout(() => {
-      const scrollContainer = document.getElementById('conversation-scroll-container');
-      if (scrollContainer) {
-        scrollContainer.scrollTop = scrollContainer.scrollHeight;
-        console.log("Scrolling after search results loaded");
-      }
-    }, 500);
+    // Multiple scroll attempts when search results load, increasing resilience
+    const scrollAttempts = [50, 200, 500, 800]; // Try multiple times for different load patterns
+    
+    scrollAttempts.forEach(delay => {
+      setTimeout(() => {
+        const scrollContainer = document.getElementById('conversation-scroll-container');
+        if (scrollContainer) {
+          scrollContainer.scrollTop = scrollContainer.scrollHeight;
+          console.log(`Scrolling after search results loaded (${delay}ms delay)`);
+        }
+      }, delay);
+    });
   };
 
   // Execute the search query if there's a valid query
@@ -179,23 +183,38 @@ export default function ConversationArea({
   
   // Scroll to bottom whenever messages change, search results appear, or queries are processed
   useEffect(() => {
-    // Use a slightly longer timeout to ensure the DOM has updated
-    const scrollTimeout = setTimeout(() => {
-      // First try scrolling via the messagesEndRef
-      if (messagesEndRef.current) {
-        messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
-        console.log("Scrolling to latest message via ref");
-      }
-      
-      // Also try scrolling the container directly as a backup
+    // Use multiple timeouts to ensure scrolling happens even if rendering takes longer
+    const scrollToBottom = () => {
       const scrollContainer = document.getElementById('conversation-scroll-container');
       if (scrollContainer) {
         scrollContainer.scrollTop = scrollContainer.scrollHeight;
         console.log("Scrolling container to bottom directly");
       }
-    }, 300);
+      
+      // Also try scrolling via the messagesEndRef as a backup
+      if (messagesEndRef.current) {
+        messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+        console.log("Scrolling to latest message via ref");
+      }
+    };
     
-    return () => clearTimeout(scrollTimeout);
+    // Attempt scrolling immediately
+    scrollToBottom();
+    
+    // And then attempt again after a short delay
+    const scrollTimeout1 = setTimeout(scrollToBottom, 100);
+    
+    // And again after a longer delay to ensure DOM has updated
+    const scrollTimeout2 = setTimeout(scrollToBottom, 300);
+    
+    // And one final attempt after everything should be loaded
+    const scrollTimeout3 = setTimeout(scrollToBottom, 500);
+    
+    return () => {
+      clearTimeout(scrollTimeout1);
+      clearTimeout(scrollTimeout2);
+      clearTimeout(scrollTimeout3);
+    };
   }, [messages, searchQuery.data, isSearching, query]);
   
   // Check if we're coming back from Spotify auth
@@ -354,24 +373,26 @@ export default function ConversationArea({
   };
   
   return (
-    <div className="w-full">
-      {renderMessages()}
-      
-      {searchQuery.isError && (
-        <div className="flex bg-red-50 border-b border-t border-red-100 py-6">
-          <div className="max-w-3xl mx-auto w-full px-4 sm:px-6 flex">
-            <div className="bg-red-500 text-white w-8 h-8 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
-              <Bot className="w-5 h-5" />
-            </div>
-            <div className="flex-1">
-              <p className="font-medium mb-2 text-red-800">Error</p>
-              <p className="text-red-600">
-                Sorry, there was an error searching Spotify. Please try again.
-              </p>
+    <div className="w-full h-full">
+      <div id="conversation-scroll-container" className="max-h-[calc(100vh-180px)] overflow-y-auto pb-4">
+        {renderMessages()}
+        
+        {searchQuery.isError && (
+          <div className="flex bg-red-50 border-b border-t border-red-100 py-6">
+            <div className="max-w-3xl mx-auto w-full px-4 sm:px-6 flex">
+              <div className="bg-red-500 text-white w-8 h-8 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                <Bot className="w-5 h-5" />
+              </div>
+              <div className="flex-1">
+                <p className="font-medium mb-2 text-red-800">Error</p>
+                <p className="text-red-600">
+                  Sorry, there was an error searching Spotify. Please try again.
+                </p>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
