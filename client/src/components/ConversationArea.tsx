@@ -119,6 +119,15 @@ export default function ConversationArea({
                            data.results.playlists.length;
       addMessage('system', `I found ${totalResults} results for "${query}".`);
     }
+    
+    // Extra scroll trigger when search results come in
+    setTimeout(() => {
+      const scrollContainer = document.getElementById('conversation-scroll-container');
+      if (scrollContainer) {
+        scrollContainer.scrollTop = scrollContainer.scrollHeight;
+        console.log("Scrolling after search results loaded");
+      }
+    }, 500);
   };
 
   // Execute the search query if there's a valid query
@@ -160,20 +169,34 @@ export default function ConversationArea({
     }
   };
   
-  // Save messages to localStorage whenever they change and scroll to bottom
+  // Save messages to localStorage whenever they change
   useEffect(() => {
     if (messages.length > 0) {
       localStorage.setItem(MESSAGES_STORAGE_KEY, JSON.stringify(messages));
       console.log("Saved messages to localStorage", messages.length);
-      
-      // Scroll to bottom whenever messages change
-      setTimeout(() => {
-        if (messagesEndRef.current) {
-          messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
-        }
-      }, 100);
     }
   }, [messages]);
+  
+  // Scroll to bottom whenever messages change, search results appear, or queries are processed
+  useEffect(() => {
+    // Use a slightly longer timeout to ensure the DOM has updated
+    const scrollTimeout = setTimeout(() => {
+      // First try scrolling via the messagesEndRef
+      if (messagesEndRef.current) {
+        messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+        console.log("Scrolling to latest message via ref");
+      }
+      
+      // Also try scrolling the container directly as a backup
+      const scrollContainer = document.getElementById('conversation-scroll-container');
+      if (scrollContainer) {
+        scrollContainer.scrollTop = scrollContainer.scrollHeight;
+        console.log("Scrolling container to bottom directly");
+      }
+    }, 300);
+    
+    return () => clearTimeout(scrollTimeout);
+  }, [messages, searchQuery.data, isSearching, query]);
   
   // Check if we're coming back from Spotify auth
   useEffect(() => {
@@ -220,6 +243,15 @@ export default function ConversationArea({
         timestamp: Date.now()
       }
     ]);
+    
+    // Scroll to bottom immediately after adding a message
+    // This works in addition to the useEffect-based scrolling
+    setTimeout(() => {
+      const scrollContainer = document.getElementById('conversation-scroll-container');
+      if (scrollContainer) {
+        scrollContainer.scrollTop = scrollContainer.scrollHeight;
+      }
+    }, 50);
   };
   
   // If the search is in progress, show a loading indicator
@@ -279,8 +311,8 @@ export default function ConversationArea({
             </div>
           </div>
         ))}
-        {/* Invisible element for scrolling to the end of messages */}
-        <div ref={messagesEndRef} />
+        {/* Invisible element for scrolling to the end of messages with padding to ensure it's visible */}
+        <div ref={messagesEndRef} className="py-8" />
         
         {/* Loading indicator */}
         {searchQuery.isLoading && isSearching && (

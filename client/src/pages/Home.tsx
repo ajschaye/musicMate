@@ -384,10 +384,12 @@ export default function Home() {
         
         {/* Conversation Area - adjust padding to account for player height when active */}
         <div 
-          className="flex-1 overflow-y-auto px-4 pt-4" 
+          className="flex-1 overflow-y-auto px-4 pt-4 scroll-smooth" 
           style={{ 
-            paddingBottom: currentTrack ? "calc(4rem + 80px)" : "4rem" 
+            paddingBottom: currentTrack ? "calc(4rem + 80px)" : "4rem",
+            scrollBehavior: "smooth" 
           }}
+          id="conversation-scroll-container"
         >
           <div className="max-w-3xl mx-auto">
             <ConversationArea 
