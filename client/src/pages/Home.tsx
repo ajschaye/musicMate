@@ -252,6 +252,8 @@ export default function Home() {
     setActiveQuery("");
     // Also remove saved messages from localStorage
     localStorage.removeItem('musicmate_conversation_messages');
+    // Also clear any auth in progress flags
+    localStorage.removeItem('spotify_auth_in_progress');
   };
 
   // Handle playing a track
@@ -404,9 +406,10 @@ export default function Home() {
           </div>
         </div>
         
-        {/* Search Input - Fixed at Bottom */}
-        <div className="border-t border-gray-200 bg-white p-4 fixed bottom-0 left-0 right-0 z-30" style={{ 
-          bottom: currentTrack ? "80px" : "0" 
+        {/* Search Input - Fixed at Bottom, always above player */}
+        <div className="border-t border-gray-200 bg-white p-4 fixed bottom-0 left-0 right-0 z-40" style={{ 
+          bottom: currentTrack ? "80px" : "0",
+          boxShadow: currentTrack ? "0 -2px 5px rgba(0,0,0,0.1)" : "none"
         }}>
           <div className="max-w-3xl mx-auto">
             <SearchBar 
@@ -419,9 +422,9 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Player Components - Always at bottom */}
+      {/* Player Components - Always at bottom but below search input */}
       {currentTrack && (
-        <div className="fixed bottom-0 left-0 right-0 z-20 border-t border-gray-200 bg-white shadow-md">
+        <div className="fixed bottom-0 left-0 right-0 max-h-20 overflow-hidden z-10 border-t border-gray-200 bg-white shadow-md">
           {isUsingSpotifyPlayer && spotifyToken ? (
             // Spotify Web Player for Premium users
             <SpotifyWebPlayer 

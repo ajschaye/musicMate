@@ -268,52 +268,25 @@ export default function SpotifyWebPlayer({
 
   // Render player once it's active and has a track
   return (
-    <div className="py-3 px-4">
-      <div className="flex flex-col space-y-2">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center">
-            {currentTrack.album.images && currentTrack.album.images.length > 0 && (
-              <img 
-                src={currentTrack.album.images[0].url} 
-                alt={currentTrack.album.name}
-                className="w-12 h-12 rounded mr-3 bg-gray-100"
-              />
-            )}
-            <div>
-              <p className="text-md font-medium">{currentTrack.name}</p>
-              <p className="text-sm text-gray-500">
-                {currentTrack.artists.map((artist: any) => artist.name).join(', ')}
-              </p>
-            </div>
-          </div>
-          
-          <div className="flex items-center space-x-2">
-            <div className="w-20">
-              <Slider 
-                value={[volume]} 
-                min={0} 
-                max={1} 
-                step={0.01} 
-                onValueChange={(value) => handleVolumeChange(value)} 
-              />
-            </div>
-            
-            <Button 
-              size="sm" 
-              variant="outline"
-              onClick={() => window.open(currentTrack.uri, '_blank')}
-            >
-              <ExternalLink className="h-4 w-4 mr-1" />
-              Open
-            </Button>
-            
-            <Button size="sm" variant="outline" onClick={onClose}>
-              Close
-            </Button>
+    <div className="py-3 px-4 max-h-20 overflow-hidden">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center flex-grow overflow-hidden">
+          {currentTrack.album.images && currentTrack.album.images.length > 0 && (
+            <img 
+              src={currentTrack.album.images[0].url} 
+              alt={currentTrack.album.name}
+              className="w-12 h-12 rounded mr-3 bg-gray-100 flex-shrink-0"
+            />
+          )}
+          <div className="min-w-0 overflow-hidden">
+            <p className="text-md font-medium truncate">{currentTrack.name}</p>
+            <p className="text-sm text-gray-500 truncate">
+              {currentTrack.artists.map((artist: any) => artist.name).join(', ')}
+            </p>
           </div>
         </div>
         
-        <div className="flex items-center justify-center space-x-4 mt-2">
+        <div className="flex items-center gap-2 ml-2">
           <Button 
             size="icon" 
             variant="ghost" 
@@ -339,6 +312,10 @@ export default function SpotifyWebPlayer({
             onClick={nextTrack}
           >
             <SkipForward size={16} />
+          </Button>
+          
+          <Button size="sm" variant="outline" onClick={onClose} className="ml-2">
+            Close
           </Button>
         </div>
       </div>

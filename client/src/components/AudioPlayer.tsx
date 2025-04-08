@@ -154,27 +154,26 @@ export default function AudioPlayer({ track, onClose }: AudioPlayerProps) {
   // If no track or no preview_url, show message
   if (!track || !track.preview_url) {
     return (
-      <div className="py-3 px-4">
+      <div className="py-3 px-4 max-h-20 overflow-hidden">
         <div className="flex items-center justify-between">
-          <div className="flex items-center">
+          <div className="flex items-center flex-grow overflow-hidden">
             {track && track.album && track.album.images && track.album.images.length > 0 && (
               <img 
                 src={getImage()} 
                 alt={track.name}
-                className="w-12 h-12 rounded mr-3 bg-gray-100"
+                className="w-12 h-12 rounded mr-3 bg-gray-100 flex-shrink-0"
               />
             )}
-            <div>
-              <p className="text-md font-medium">
+            <div className="min-w-0 overflow-hidden">
+              <p className="text-md font-medium truncate">
                 {track ? track.name : "No track selected"}
               </p>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-gray-500 truncate">
                 {track ? (
                   <>
                     {track.artists.map(artist => artist.name).join(', ')}
-                    <br/>
-                    <span className="text-yellow-600">
-                      Preview not available. Try opening in Spotify.
+                    <span className="text-yellow-600 ml-1">
+                      (No preview available)
                     </span>
                   </>
                 ) : (
@@ -183,12 +182,13 @@ export default function AudioPlayer({ track, onClose }: AudioPlayerProps) {
               </p>
             </div>
           </div>
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center ml-2">
             {track && (
               <Button 
                 size="sm" 
                 variant="default"
                 onClick={() => window.open(track.external_urls.spotify, '_blank')}
+                className="mr-2"
               >
                 Open in Spotify
               </Button>
@@ -203,7 +203,7 @@ export default function AudioPlayer({ track, onClose }: AudioPlayerProps) {
   }
 
   return (
-    <div className="py-3 px-4">
+    <div className="py-3 px-4 max-h-20 overflow-hidden">
       <audio 
         ref={audioRef}
         onTimeUpdate={handleTimeUpdate}
@@ -211,67 +211,26 @@ export default function AudioPlayer({ track, onClose }: AudioPlayerProps) {
         onLoadedMetadata={handleTimeUpdate}
       />
       
-      <div className="flex flex-col space-y-2">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center">
-            <img 
-              src={getImage()} 
-              alt={track.name}
-              className="w-12 h-12 rounded mr-3 bg-gray-100"
-            />
-            <div>
-              <p className="text-md font-medium">{track.name}</p>
-              <p className="text-sm text-gray-500">
-                {track.artists.map(artist => artist.name).join(', ')}
-              </p>
-            </div>
-          </div>
-          
-          <div className="flex items-center space-x-2">
-            <div onClick={toggleMute} className="cursor-pointer">
-              {isMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
-            </div>
-            <div className="w-20">
-              <Slider 
-                value={[volume]} 
-                min={0} 
-                max={1} 
-                step={0.01} 
-                onValueChange={handleVolumeChange} 
-              />
-            </div>
-            
-            <Button size="sm" variant="outline" onClick={onClose}>
-              Close
-            </Button>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center flex-grow overflow-hidden">
+          <img 
+            src={getImage()} 
+            alt={track.name}
+            className="w-12 h-12 rounded mr-3 bg-gray-100 flex-shrink-0"
+          />
+          <div className="min-w-0 overflow-hidden">
+            <p className="text-md font-medium truncate">{track.name}</p>
+            <p className="text-sm text-gray-500 truncate">
+              {track.artists.map(artist => artist.name).join(', ')}
+            </p>
           </div>
         </div>
         
-        <div className="flex items-center justify-between mt-2">
-          <div className="text-xs text-gray-500">
-            {formatTime(currentTime)}
-          </div>
-          
-          <div className="flex-1 mx-4">
-            <Slider 
-              value={[currentTime]} 
-              min={0} 
-              max={duration || 30} // Default to 30 seconds for preview
-              step={0.1} 
-              onValueChange={handleSeek} 
-            />
-          </div>
-          
-          <div className="text-xs text-gray-500">
-            {formatTime(duration)}
-          </div>
-        </div>
-        
-        <div className="flex items-center justify-center space-x-4 mt-1">
+        <div className="flex items-center gap-2 ml-2">
           <Button 
             size="icon" 
             variant="ghost" 
-            className="h-8 w-8" 
+            className="h-8 w-8 hidden sm:flex" 
             disabled // Disabled for preview
           >
             <SkipBack size={16} />
@@ -289,10 +248,19 @@ export default function AudioPlayer({ track, onClose }: AudioPlayerProps) {
           <Button 
             size="icon" 
             variant="ghost" 
-            className="h-8 w-8" 
+            className="h-8 w-8 hidden sm:flex" 
             disabled // Disabled for preview
           >
             <SkipForward size={16} />
+          </Button>
+          
+          <Button 
+            size="sm" 
+            variant="outline" 
+            onClick={onClose} 
+            className="ml-2"
+          >
+            Close
           </Button>
         </div>
       </div>

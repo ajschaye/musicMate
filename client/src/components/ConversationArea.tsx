@@ -157,8 +157,36 @@ export default function ConversationArea({
   useEffect(() => {
     if (messages.length > 0) {
       localStorage.setItem(MESSAGES_STORAGE_KEY, JSON.stringify(messages));
+      console.log("Saved messages to localStorage", messages.length);
     }
   }, [messages]);
+  
+  // Check if we're coming back from Spotify auth
+  useEffect(() => {
+    const isAuthReturning = localStorage.getItem('spotify_auth_in_progress') === 'true';
+    
+    if (isAuthReturning) {
+      console.log("Returned from Spotify auth, keeping conversation state");
+      // Clear the flag
+      localStorage.removeItem('spotify_auth_in_progress');
+      
+      // Messages should already be loaded from localStorage in the initial state
+      // Just for safety, reload them
+      const savedMessages = localStorage.getItem(MESSAGES_STORAGE_KEY);
+      if (savedMessages) {
+        try {
+          const parsedMessages = JSON.parse(savedMessages);
+          // Only update if we have messages and they're different from current state
+          if (parsedMessages.length > 0 && JSON.stringify(parsedMessages) !== JSON.stringify(messages)) {
+            console.log("Restoring messages from localStorage after Spotify auth", parsedMessages.length);
+            setMessages(parsedMessages);
+          }
+        } catch (e) {
+          console.error('Failed to parse saved messages:', e);
+        }
+      }
+    }
+  }, []);
   
   // Handle clear conversation
   const handleClearConversation = () => {

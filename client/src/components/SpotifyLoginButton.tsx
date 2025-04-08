@@ -13,6 +13,10 @@ export default function SpotifyLoginButton({ className, onBeforeLogin }: Spotify
   const { toast } = useToast();
   
   const handleLogin = () => {
+    // Save the current messages to localStorage before redirecting
+    // We can add a special flag to localStorage
+    localStorage.setItem('spotify_auth_in_progress', 'true');
+    
     // If there's a callback for saving state before login, call it
     if (onBeforeLogin) {
       onBeforeLogin();
@@ -30,6 +34,7 @@ export default function SpotifyLoginButton({ className, onBeforeLogin }: Spotify
     
     // Log for debugging
     console.log("Redirecting to Spotify login, will return to:", currentPath);
+    console.log("Conversation state will be preserved during login");
     
     // Check which callback URL format is being used
     fetch('/api/spotify/token')
