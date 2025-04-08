@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import SearchBar from "@/components/SearchBar";
 import SpotifyLogo from "@/components/SpotifyLogo";
 import SuggestionChips from "@/components/SuggestionChips";
@@ -41,10 +41,20 @@ export default function Home() {
   const [isUsingSpotifyPlayer, setIsUsingSpotifyPlayer] = useState(false);
   const { toast } = useToast();
   
-  // Refs to store last search and track for when user logs in
-  const lastSearchRef = useRef<string>("");
-  const lastTrackRef = useRef<SpotifyTrack | null>(null);
-  const isAuthenticatingRef = useRef<boolean>(false);
+  // Use localStorage to persist state across page reloads/redirects
+  // Instead of using refs that are lost on page reload
+  
+  // Function to save track and search state to localStorage
+  const saveStateBeforeAuth = (track: SpotifyTrack, query: string) => {
+    try {
+      localStorage.setItem('lastTrack', JSON.stringify(track));
+      localStorage.setItem('lastSearch', query);
+      localStorage.setItem('isAuthenticating', 'true');
+      console.log("Saved state to localStorage:", track.name, query);
+    } catch (error) {
+      console.error("Error saving state to localStorage:", error);
+    }
+  };
   
   // Check if user is authenticated with Spotify
   useEffect(() => {
@@ -56,21 +66,38 @@ export default function Home() {
           setSpotifyToken(data.accessToken);
           console.log("Authenticated with Spotify");
           
-          // If we were in the middle of authentication and have a saved track, restore playback
-          if (isAuthenticatingRef.current && lastTrackRef.current) {
-            console.log("Restoring playback after authentication");
-            handlePlay(lastTrackRef.current);
+          // Check if we were in authentication process
+          const isAuthenticating = localStorage.getItem('isAuthenticating') === 'true';
+          
+          if (isAuthenticating) {
+            // Get saved track and search from localStorage
+            const savedTrackStr = localStorage.getItem('lastTrack');
+            const savedSearch = localStorage.getItem('lastSearch');
             
-            // If we had an active search, restore it
-            if (lastSearchRef.current) {
-              if (activeQuery !== lastSearchRef.current) {
-                setActiveQuery(lastSearchRef.current);
-                setIsSearching(true);
+            if (savedTrackStr) {
+              try {
+                const savedTrack = JSON.parse(savedTrackStr) as SpotifyTrack;
+                console.log("Restoring playback after authentication for track:", savedTrack.name);
+                
+                // Restore track playback
+                setTimeout(() => {
+                  handlePlay(savedTrack);
+                }, 500); // Small delay to ensure component is ready
+                
+                // Restore search if available
+                if (savedSearch && activeQuery !== savedSearch) {
+                  setActiveQuery(savedSearch);
+                  setIsSearching(true);
+                }
+              } catch (error) {
+                console.error("Error parsing saved track:", error);
               }
             }
             
-            // Reset authentication flag
-            isAuthenticatingRef.current = false;
+            // Clear the authentication state
+            localStorage.removeItem('isAuthenticating');
+            localStorage.removeItem('lastTrack');
+            localStorage.removeItem('lastSearch');
           }
         }
       } catch (error) {
@@ -79,6 +106,7 @@ export default function Home() {
     };
     
     checkSpotifyAuth();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   
   const handleSuggestionClick = (suggestion: string) => {
@@ -136,11 +164,7 @@ export default function Home() {
         // If no preview available, show a message and save the current track for later
         if (!trackDetails.preview_url) {
           // Save the current track and search for restoration after login
-          lastTrackRef.current = trackWithDetails;
-          lastSearchRef.current = activeQuery;
-          
-          // Set authenticating flag so we know to restore state after login
-          isAuthenticatingRef.current = true;
+          saveStateBeforeAuth(trackWithDetails, activeQuery);
           
           toast({
             title: "No preview available",
@@ -150,9 +174,7 @@ export default function Home() {
                 className="py-1 px-3 text-xs" 
                 onBeforeLogin={() => {
                   console.log("Saving track for after login:", trackWithDetails.name);
-                  lastTrackRef.current = trackWithDetails;
-                  lastSearchRef.current = activeQuery;
-                  isAuthenticatingRef.current = true;
+                  saveStateBeforeAuth(trackWithDetails, activeQuery);
                 }}
               />
             )
@@ -184,9 +206,7 @@ export default function Home() {
               // If we have a current track, save it for after login
               if (currentTrack) {
                 console.log("Saving current track before login from header button");
-                lastTrackRef.current = currentTrack;
-                lastSearchRef.current = activeQuery;
-                isAuthenticatingRef.current = true;
+                saveStateBeforeAuth(currentTrack, activeQuery);
               }
             }}
           />
