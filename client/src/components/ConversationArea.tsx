@@ -239,7 +239,13 @@ export default function ConversationArea({
   
   // Handle clear conversation
   const handleClearConversation = () => {
-    setMessages([]);
+    // Reset to initial welcome message instead of empty array
+    setMessages([{
+      id: 'welcome',
+      role: 'system',
+      content: "Hi there! I'm your music assistant. You can ask me to play songs, find artists, or discover new music. Try typing something like \"Play Taylor Swift\" to get started!",
+      timestamp: Date.now()
+    }]);
     localStorage.removeItem(MESSAGES_STORAGE_KEY);
     onClearConversation();
   };
@@ -293,8 +299,7 @@ export default function ConversationArea({
   
   // Render conversation messages with embedded search results
   const renderMessages = () => {
-    if (messages.length === 0 && (!searchQuery.data || !isSearching)) return null;
-    
+    // Always render messages, even if empty - the welcome message should always be there
     return (
       <div className="space-y-6">
         {messages.map(message => (

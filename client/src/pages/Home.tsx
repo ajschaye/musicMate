@@ -259,10 +259,19 @@ export default function Home() {
   const handleClearConversation = () => {
     setIsSearching(false);
     setActiveQuery("");
-    // Also remove saved messages from localStorage
+    setSearchQuery("");
+    setCurrentTrack(null);
+    setIsUsingSpotifyPlayer(false);
+    
+    // Clear all localStorage items related to conversation state
     localStorage.removeItem('musicmate_conversation_messages');
-    // Also clear any auth in progress flags
     localStorage.removeItem('spotify_auth_in_progress');
+    localStorage.removeItem('lastSearch');
+    localStorage.removeItem('isAuthenticating');
+    localStorage.removeItem('lastTrack');
+    localStorage.removeItem('useSpotifyPlayer');
+    
+    console.log("Conversation and playback cleared completely");
   };
 
   // Handle playing a track
@@ -401,17 +410,15 @@ export default function Home() {
                 }}
               />
             </div>
-            {/* Clear Conversation Button next to search bar */}
-            {(activeQuery || isSearching) && (
-              <Button 
-                variant="outline" 
-                size="sm"
-                onClick={handleClearConversation}
-                className="h-10 whitespace-nowrap border border-gray-200"
-              >
-                Clear
-              </Button>
-            )}
+            {/* Clear Conversation Button next to search bar - always visible */}
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={handleClearConversation}
+              className="h-10 whitespace-nowrap border border-gray-200"
+            >
+              Clear
+            </Button>
           </div>
         </div>
       </div>
