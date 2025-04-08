@@ -6,6 +6,7 @@ import ConversationArea from "@/components/ConversationArea";
 import AudioPlayer from "@/components/AudioPlayer";
 import SpotifyWebPlayer from "@/components/SpotifyWebPlayer";
 import SpotifyLoginButton from "@/components/SpotifyLoginButton";
+import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Bot } from "lucide-react";
 
@@ -363,22 +364,10 @@ export default function Home() {
       
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Always show chat interface, even when empty */}
+        {/* Show suggestion chips only when empty */}
         {!isSearching && !activeQuery && (
           <div className="flex flex-col items-center justify-start p-8">
-            <div className="flex bg-gray-50 border-b border-t border-gray-100 py-6 w-full mb-4">
-              <div className="max-w-3xl mx-auto w-full px-4 sm:px-6 flex">
-                <div className="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
-                  <Bot className="w-5 h-5" />
-                </div>
-                <div className="flex-1">
-                  <p className="font-medium mb-1">MusicMate</p>
-                  <div className="prose">
-                    <p>Hi there! I'm your music assistant. You can ask me to play songs, find artists, or discover new music. Try typing something like "Play Taylor Swift" to get started!</p>
-                  </div>
-                </div>
-              </div>
-            </div>
+            {/* No fixed banner greeting - that will be handled as first message in ConversationArea */}
             
             {/* Suggestion Chips */}
             <SuggestionChips
@@ -415,17 +404,30 @@ export default function Home() {
           bottom: currentTrack ? "80px" : "0",
           boxShadow: currentTrack ? "0 -2px 5px rgba(0,0,0,0.1)" : "none"
         }}>
-          <div className="max-w-3xl mx-auto">
-            <SearchBar 
-              placeholder="Type a message or try 'Play Taylor Swift'" 
-              value={searchQuery}
-              onChange={setSearchQuery}
-              onSearch={(query) => {
-                handleSearch(query);
-                // Clear search query after submission
-                setSearchQuery('');
-              }}
-            />
+          <div className="max-w-3xl mx-auto flex items-center gap-2">
+            <div className="flex-1">
+              <SearchBar 
+                placeholder="Type a message or try 'Play Taylor Swift'" 
+                value={searchQuery}
+                onChange={setSearchQuery}
+                onSearch={(query) => {
+                  handleSearch(query);
+                  // Clear search query after submission
+                  setSearchQuery('');
+                }}
+              />
+            </div>
+            {/* Clear Conversation Button next to search bar */}
+            {(activeQuery || isSearching) && (
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={handleClearConversation}
+                className="h-10 whitespace-nowrap border border-gray-200"
+              >
+                Clear
+              </Button>
+            )}
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useQuery } from '@tanstack/react-query';
 import SearchResults from '@/components/SearchResults';
@@ -41,6 +41,7 @@ export default function ConversationArea({
   onPlay
 }: ConversationAreaProps) {
   const { toast } = useToast();
+  const messagesEndRef = useRef<HTMLDivElement>(null);
   const [messages, setMessages] = useState<Message[]>(() => {
     // Try to load messages from localStorage on initial render
     if (typeof window !== 'undefined') {
@@ -53,7 +54,13 @@ export default function ConversationArea({
         }
       }
     }
-    return [];
+    // If no saved messages, start with welcome message
+    return [{
+      id: 'welcome',
+      role: 'system',
+      content: "Hi there! I'm your music assistant. You can ask me to play songs, find artists, or discover new music. Try typing something like \"Play Taylor Swift\" to get started!",
+      timestamp: Date.now()
+    }];
   });
   
   // Parse query for commands (play, find, etc.)
@@ -153,11 +160,18 @@ export default function ConversationArea({
     }
   };
   
-  // Save messages to localStorage whenever they change
+  // Save messages to localStorage whenever they change and scroll to bottom
   useEffect(() => {
     if (messages.length > 0) {
       localStorage.setItem(MESSAGES_STORAGE_KEY, JSON.stringify(messages));
       console.log("Saved messages to localStorage", messages.length);
+      
+      // Scroll to bottom whenever messages change
+      setTimeout(() => {
+        if (messagesEndRef.current) {
+          messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+        }
+      }, 100);
     }
   }, [messages]);
   
@@ -265,6 +279,8 @@ export default function ConversationArea({
             </div>
           </div>
         ))}
+        {/* Invisible element for scrolling to the end of messages */}
+        <div ref={messagesEndRef} />
         
         {/* Loading indicator */}
         {searchQuery.isLoading && isSearching && (
@@ -300,19 +316,7 @@ export default function ConversationArea({
           </div>
         )}
         
-        {/* Fixed position button for clearing conversation */}
-        {(messages.length > 0 || (searchQuery.data && isSearching)) && (
-          <div className="sticky bottom-0 flex justify-center mt-6 mb-2">
-            <Button 
-              variant="outline" 
-              size="sm"
-              onClick={handleClearConversation}
-              className="border border-gray-200 shadow-sm"
-            >
-              Clear Conversation
-            </Button>
-          </div>
-        )}
+        {/* Removing Clear Conversation button from here - it will be moved to next to search bar */}
       </div>
     );
   };
