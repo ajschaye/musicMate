@@ -328,72 +328,80 @@ export default function Home() {
   };
 
   return (
-    <div className="container mx-auto px-4 pt-4 pb-20 flex flex-col items-center min-h-screen">
-      {/* Header with Spotify login */}
-      <div className="w-full max-w-3xl flex justify-end mb-4">
-        {!spotifyToken ? (
-          <SpotifyLoginButton 
-            onBeforeLogin={() => {
-              // If we have a current track, save it for after login
-              if (currentTrack) {
-                console.log("Saving current track before login from header button");
-                saveStateBeforeAuth(currentTrack, activeQuery);
-              }
-            }}
-          />
-        ) : (
-          <div className="text-sm text-green-600 font-medium flex items-center">
-            <span className="w-2 h-2 bg-green-600 rounded-full mr-2"></span>
-            Connected to Spotify
+    <div className="flex flex-col h-screen">
+      {/* Fixed Header with Spotify branding and login */}
+      <header className="bg-white border-b border-gray-200 py-3 px-4 flex items-center justify-between">
+        <div className="flex items-center">
+          <SpotifyLogo className="w-8 h-8 text-primary mr-3" />
+          <h1 className="text-xl font-bold">MusicMate for Spotify</h1>
+        </div>
+        
+        <div>
+          {!spotifyToken ? (
+            <SpotifyLoginButton 
+              onBeforeLogin={() => {
+                if (currentTrack) {
+                  console.log("Saving current track before login from header button");
+                  saveStateBeforeAuth(currentTrack, activeQuery);
+                }
+              }}
+            />
+          ) : (
+            <div className="text-sm text-green-600 font-medium flex items-center">
+              <span className="w-2 h-2 bg-green-600 rounded-full mr-2"></span>
+              Connected to Spotify
+            </div>
+          )}
+        </div>
+      </header>
+      
+      {/* Main Chat Area */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Welcome Message - only show if no messages yet */}
+        {!isSearching && !activeQuery && (
+          <div className="flex flex-col items-center justify-center p-8 h-full">
+            <SpotifyLogo className="w-20 h-20 text-primary mb-6 opacity-75" />
+            <h2 className="text-2xl font-bold text-center mb-2">Welcome to MusicMate!</h2>
+            <p className="text-gray-500 text-center mb-8">
+              Your AI-powered music companion. Ask me to play music or find songs for you.
+            </p>
+            
+            {/* Suggestion Chips */}
+            <SuggestionChips
+              title="Try asking for:"
+              suggestions={[
+                "Play Bohemian Rhapsody",
+                "Play some 2000s R&B",
+                "Find top pop songs",
+                "Find songs by Taylor Swift"
+              ]}
+              onSuggestionClick={handleSuggestionClick}
+            />
           </div>
         )}
-      </div>
-      
-      {/* Main Content Area */}
-      <div className="w-full max-w-3xl flex flex-col items-center">
-        {/* Spotify Logo and Title */}
-        <div className="flex flex-col items-center mb-8">
-          <SpotifyLogo className="w-16 h-16 text-primary mb-4" />
-          <h1 className="text-4xl font-bold text-black mb-1">MusicMate for Spotify</h1>
-          
-          <div className="flex flex-col items-center">
-            <p className="text-gray-800 text-center text-xl font-medium">
-              👋 Welcome!
-            </p>
-            <p className="text-gray-500 text-center">
-              Let's jam together
-            </p>
+        
+        {/* Conversation Area */}
+        <div className="flex-1 overflow-y-auto px-4 pt-4 pb-4">
+          <div className="max-w-3xl mx-auto">
+            <ConversationArea 
+              query={activeQuery} 
+              isSearching={isSearching}
+              onClearConversation={handleClearConversation}
+              onPlay={handlePlay}
+            />
           </div>
         </div>
-
-        {/* Search Input */}
-        <SearchBar 
-          placeholder="Try 'Play Levitating by Dua Lipa'" 
-          value={searchQuery}
-          onChange={setSearchQuery}
-          onSearch={handleSearch}
-        />
-
-        {/* Suggestion Chips */}
-        <SuggestionChips
-          title="Try asking for:"
-          suggestions={[
-            "Play Bohemian Rhapsody",
-            "Play some 2000s R&B",
-            "Find top pop songs",
-            "Find songs by Taylor Swift"
-          ]}
-          onSuggestionClick={handleSuggestionClick}
-        />
-
-        {/* Conversation Area with search results */}
-        <div className="w-full mt-4">
-          <ConversationArea 
-            query={activeQuery} 
-            isSearching={isSearching}
-            onClearConversation={handleClearConversation}
-            onPlay={handlePlay}
-          />
+        
+        {/* Search Input - Fixed at Bottom */}
+        <div className="border-t border-gray-200 bg-white p-4">
+          <div className="max-w-3xl mx-auto">
+            <SearchBar 
+              placeholder="Type a message or try 'Play Levitating by Dua Lipa'" 
+              value={searchQuery}
+              onChange={setSearchQuery}
+              onSearch={handleSearch}
+            />
+          </div>
         </div>
       </div>
 

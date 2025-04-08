@@ -110,9 +110,9 @@ export default function SearchResults({
   // Handle when no results found
   if (!isLoading && totalResults === 0) {
     return (
-      <Card className="w-full p-4 mt-4">
-        <p className="text-center text-gray-500">No results found for "{query}"</p>
-      </Card>
+      <div className="py-2">
+        <p className="text-gray-500">No results found for "{query}"</p>
+      </div>
     );
   }
   
@@ -306,28 +306,28 @@ export default function SearchResults({
   };
   
   return (
-    <Card className="w-full mt-4">
+    <div className="rounded-lg overflow-hidden shadow-sm border border-gray-100 bg-white">
       {isLoading ? (
-        <div className="p-8 text-center">
+        <div className="p-4 text-center">
           <div className="animate-pulse flex flex-col items-center">
-            <div className="h-12 w-12 bg-gray-200 rounded-full mb-4"></div>
+            <div className="h-8 w-8 bg-gray-200 rounded-full mb-4"></div>
             <div className="h-4 w-2/3 bg-gray-200 rounded mb-2"></div>
             <div className="h-4 w-1/3 bg-gray-200 rounded"></div>
           </div>
         </div>
       ) : (
         <>
-          <div className="p-4 border-b">
-            <h3 className="text-lg font-semibold">Results for "{query}"</h3>
-            <p className="text-sm text-gray-500">
-              Found {totalResults} results across {Object.entries(results).filter(([_, items]) => items?.length > 0).length} categories
+          <div className="px-4 py-3 border-b bg-gray-50">
+            <h3 className="text-sm font-medium">Here's what I found for "{query}"</h3>
+            <p className="text-xs text-gray-500 mt-1">
+              {totalResults} results across {Object.entries(results).filter(([_, items]) => items?.length > 0).length} categories
             </p>
           </div>
           
-          <div className="flex p-2 gap-2 overflow-x-auto border-b">
+          <div className="flex p-2 gap-1.5 overflow-x-auto bg-gray-50/80 border-b">
             <Badge 
               variant={activeCategory === 'tracks' ? 'default' : 'outline'}
-              className="cursor-pointer"
+              className="cursor-pointer text-xs"
               onClick={() => setActiveCategory('tracks')}
             >
               <Play className="h-3 w-3 mr-1" />
@@ -335,7 +335,7 @@ export default function SearchResults({
             </Badge>
             <Badge 
               variant={activeCategory === 'artists' ? 'default' : 'outline'}
-              className="cursor-pointer"
+              className="cursor-pointer text-xs"
               onClick={() => setActiveCategory('artists')}
             >
               <User className="h-3 w-3 mr-1" />
@@ -343,7 +343,7 @@ export default function SearchResults({
             </Badge>
             <Badge 
               variant={activeCategory === 'albums' ? 'default' : 'outline'}
-              className="cursor-pointer"
+              className="cursor-pointer text-xs"
               onClick={() => setActiveCategory('albums')}
             >
               <Disc className="h-3 w-3 mr-1" />
@@ -351,7 +351,7 @@ export default function SearchResults({
             </Badge>
             <Badge 
               variant={activeCategory === 'playlists' ? 'default' : 'outline'} 
-              className="cursor-pointer"
+              className="cursor-pointer text-xs"
               onClick={() => setActiveCategory('playlists')}
             >
               <ListMusic className="h-3 w-3 mr-1" />
@@ -359,11 +359,11 @@ export default function SearchResults({
             </Badge>
           </div>
           
-          <div className="p-4">
+          <div className="p-3">
             {showCategory()}
           </div>
         </>
       )}
-    </Card>
+    </div>
   );
 }

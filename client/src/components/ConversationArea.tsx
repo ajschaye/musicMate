@@ -162,52 +162,94 @@ export default function ConversationArea({
     );
   }
   
-  // Render search results if we have data
-  const renderSearchResults = () => {
-    if (!searchQuery.data || !isSearching) return null;
-    
-    // Ensure we're working with the correct data structure
-    const data = searchQuery.data as SearchResponse;
-    
+  // Embed search results within a message
+  const renderSearchResultsInMessage = (data: SearchResponse) => {
     return (
-      <SearchResults 
-        query={data.query} 
-        results={data.results}
-        onPlay={handlePlay}
-      />
+      <div className="mt-4">
+        <SearchResults 
+          query={data.query} 
+          results={data.results}
+          onPlay={handlePlay}
+        />
+      </div>
     );
   };
   
-  // Render conversation messages
+  // Render conversation messages with embedded search results
   const renderMessages = () => {
-    if (messages.length === 0) return null;
+    if (messages.length === 0 && (!searchQuery.data || !isSearching)) return null;
     
     return (
-      <div className="space-y-4 mt-4">
+      <div className="space-y-6">
         {messages.map(message => (
-          <Card key={message.id} className="p-3">
-            <div className="flex">
-              {message.role === 'system' ? (
-                <Bot className="w-6 h-6 mr-2 text-primary flex-shrink-0" />
-              ) : (
-                <User className="w-6 h-6 mr-2 text-gray-500 flex-shrink-0" />
-              )}
-              <div>
-                <p className="text-sm text-gray-500">
+          <div 
+            key={message.id} 
+            className={`flex ${message.role === 'system' 
+              ? 'bg-gray-50 border-b border-t border-gray-100 py-6' 
+              : 'py-4'}`}
+          >
+            <div className="max-w-3xl mx-auto w-full px-4 sm:px-6 flex">
+              <div className={`${message.role === 'system' ? 'bg-primary text-white' : 'bg-gray-300'} w-8 h-8 rounded-full flex items-center justify-center mr-4 flex-shrink-0`}>
+                {message.role === 'system' ? (
+                  <Bot className="w-5 h-5" />
+                ) : (
+                  <User className="w-5 h-5 text-gray-700" />
+                )}
+              </div>
+              <div className="flex-1">
+                <p className="font-medium mb-1">
                   {message.role === 'system' ? 'MusicMate' : 'You'}
                 </p>
-                <p>{message.content}</p>
+                <div className="prose">
+                  <p>{message.content}</p>
+                </div>
               </div>
             </div>
-          </Card>
+          </div>
         ))}
         
-        {messages.length > 0 && (
-          <div className="flex justify-end">
+        {/* Loading indicator */}
+        {searchQuery.isLoading && isSearching && (
+          <div className="flex bg-gray-50 border-b border-t border-gray-100 py-6">
+            <div className="max-w-3xl mx-auto w-full px-4 sm:px-6 flex">
+              <div className="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                <Bot className="w-5 h-5" />
+              </div>
+              <div className="flex-1">
+                <p className="font-medium mb-2">MusicMate</p>
+                <div className="flex items-center gap-2">
+                  <div className="h-3 w-3 bg-primary/30 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
+                  <div className="h-3 w-3 bg-primary/30 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+                  <div className="h-3 w-3 bg-primary/30 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+        
+        {/* Search results in an assistant-style message */}
+        {searchQuery.data && isSearching && !searchQuery.isLoading && (
+          <div className="flex bg-gray-50 border-b border-t border-gray-100 py-6">
+            <div className="max-w-3xl mx-auto w-full px-4 sm:px-6 flex">
+              <div className="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                <Bot className="w-5 h-5" />
+              </div>
+              <div className="flex-1">
+                <p className="font-medium mb-2">MusicMate</p>
+                {renderSearchResultsInMessage(searchQuery.data as SearchResponse)}
+              </div>
+            </div>
+          </div>
+        )}
+        
+        {/* Fixed position button for clearing conversation */}
+        {(messages.length > 0 || (searchQuery.data && isSearching)) && (
+          <div className="sticky bottom-0 flex justify-center mt-6 mb-2">
             <Button 
               variant="outline" 
               size="sm"
               onClick={onClearConversation}
+              className="border border-gray-200 shadow-sm"
             >
               Clear Conversation
             </Button>
@@ -218,22 +260,23 @@ export default function ConversationArea({
   };
   
   return (
-    <div className="w-full space-y-4">
-      {renderSearchResults()}
+    <div className="w-full">
       {renderMessages()}
       
       {searchQuery.isError && (
-        <Card className="w-full p-4 mt-4 bg-red-50">
-          <div className="flex items-start">
-            <Bot className="w-6 h-6 mr-2 text-red-500 flex-shrink-0" />
-            <div>
-              <p className="font-medium text-red-800">Search Error</p>
+        <div className="flex bg-red-50 border-b border-t border-red-100 py-6">
+          <div className="max-w-3xl mx-auto w-full px-4 sm:px-6 flex">
+            <div className="bg-red-500 text-white w-8 h-8 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+              <Bot className="w-5 h-5" />
+            </div>
+            <div className="flex-1">
+              <p className="font-medium mb-2 text-red-800">Error</p>
               <p className="text-red-600">
                 Sorry, there was an error searching Spotify. Please try again.
               </p>
             </div>
           </div>
-        </Card>
+        </div>
       )}
     </div>
   );
