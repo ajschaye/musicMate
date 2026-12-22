@@ -5,3 +5,8 @@ server/public
 vite.config.ts.*
 *.tar.gz
 attached_assets
+.env
+.env.*
+.vercel
+test-results
+playwright-report
