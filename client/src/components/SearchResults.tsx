@@ -118,6 +118,15 @@ export default function SearchResults({
   
   // Handle click on external link
   const handleOpenExternal = (url: string) => {
+    // The demo's sample music has no Spotify page
+    if (!url) {
+      toast({
+        title: "Not on Spotify",
+        description: "This is sample music. In the full app, this button opens Spotify.",
+      });
+      return;
+    }
+
     window.open(url, '_blank');
     toast({
       title: "Opening in Spotify",

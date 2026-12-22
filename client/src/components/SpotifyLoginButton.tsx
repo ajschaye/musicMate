@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import SpotifyLogo from './SpotifyLogo';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import { isDemo } from '@/lib/demo';
 
 interface SpotifyLoginButtonProps {
   className?: string;
@@ -13,6 +14,14 @@ export default function SpotifyLoginButton({ className, onBeforeLogin }: Spotify
   const { toast } = useToast();
   
   const handleLogin = () => {
+    if (isDemo) {
+      toast({
+        title: "No login needed",
+        description: "This demo plays sample music. The full app logs in to Spotify here to play whole songs.",
+      });
+      return;
+    }
+
     // Save the current messages to localStorage before redirecting
     // We can add a special flag to localStorage
     localStorage.setItem('spotify_auth_in_progress', 'true');

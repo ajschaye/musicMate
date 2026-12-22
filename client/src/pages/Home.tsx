@@ -7,6 +7,8 @@ import SpotifyWebPlayer from "@/components/SpotifyWebPlayer";
 import SpotifyLoginButton from "@/components/SpotifyLoginButton";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { apiFetch } from "@/lib/queryClient";
+import { isDemo, examplePrompt } from "@/lib/demo";
 import { Bot } from "lucide-react";
 
 // Define interface for the track object to be used with AudioPlayer
@@ -80,7 +82,7 @@ export default function Home() {
   useEffect(() => {
     const checkSpotifyAuth = async () => {
       try {
-        const response = await fetch('/api/spotify/token');
+        const response = await apiFetch('/api/spotify/token');
         if (response.ok) {
           const data = await response.json();
           setSpotifyToken(data.accessToken);
@@ -198,7 +200,7 @@ export default function Home() {
       console.log("Auto-playing search term:", searchTerm);
 
       // First, perform the search to get results
-      const response = await fetch(`/api/spotify/search?q=${encodeURIComponent(searchTerm)}`);
+      const response = await apiFetch(`/api/spotify/search?q=${encodeURIComponent(searchTerm)}`);
 
       if (!response.ok) {
         throw new Error('Failed to fetch search results');
@@ -290,7 +292,7 @@ export default function Home() {
 
       // Fetch detailed track information to get the preview URL
       console.log(`Fetching detailed track information for: ${track.id}`);
-      const response = await fetch(`/api/spotify/track/${track.id}`);
+      const response = await apiFetch(`/api/spotify/track/${track.id}`);
 
       if (!response.ok) {
         throw new Error('Failed to fetch track details');
@@ -302,7 +304,7 @@ export default function Home() {
       // Create a new track object with the preview URL and URI
       const trackWithDetails: SpotifyTrack = {
         ...track,
-        preview_url: trackDetails.preview_url,
+        ...trackDetails,
         uri: trackDetails.uri || `spotify:track:${track.id}`
       };
 
@@ -358,7 +360,7 @@ export default function Home() {
   };
 
   return (
-    <div className="flex flex-col h-screen">
+    <div className="flex flex-col h-dvh">
       {/* Fixed Header with Spotify branding and login */}
       <header className="bg-white border-b border-gray-200 py-3 px-4 flex items-center justify-between z-10">
         <div className="flex items-center">
@@ -384,11 +386,16 @@ export default function Home() {
           )}
         </div>
       </header>
+      {isDemo && (
+        <p className="bg-gray-50 border-b border-gray-200 px-4 py-2 text-center text-xs text-gray-600">
+          Demo with original sample music and invented artists. Not affiliated with Spotify.
+        </p>
+      )}
 
       {/* Main Chat Area */}
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 min-h-0 flex flex-col">
         {/* Main conversation area */}
-        <div className="flex flex-col items-center justify-start p-8 w-full h-full overflow-hidden">
+        <div className="flex flex-col items-center justify-start p-2 pb-0 sm:p-8 sm:pb-0 w-full flex-1 min-h-0">
           <ConversationArea 
             query={activeQuery} 
             isSearching={isSearching}
@@ -397,15 +404,12 @@ export default function Home() {
           />
         </div>
 
-        {/* Search Input - Fixed at Bottom, always above player */}
-        <div className="border-t border-gray-200 bg-white p-4 fixed bottom-0 left-0 right-0 z-40" style={{ 
-          bottom: currentTrack ? "80px" : "0",
-          boxShadow: currentTrack ? "0 -2px 5px rgba(0,0,0,0.1)" : "none"
-        }}>
+        {/* Search Input - at the bottom, above the player */}
+        <div className="border-t border-gray-200 bg-white p-4">
           <div className="max-w-3xl mx-auto flex items-center gap-2">
             <div className="flex-1">
               <SearchBar 
-                placeholder="Type a message or try 'Play Taylor Swift'" 
+                placeholder={`Type a message or try '${examplePrompt}'`} 
                 value={searchQuery}
                 onChange={setSearchQuery}
                 onSearch={(query) => {
@@ -430,7 +434,7 @@ export default function Home() {
 
       {/* Player Components - Always at bottom but below search input */}
       {currentTrack && (
-        <div className="fixed bottom-0 left-0 right-0 max-h-20 overflow-hidden z-10 border-t border-gray-200 bg-white shadow-md">
+        <div className="max-h-20 overflow-hidden z-10 border-t border-gray-200 bg-white shadow-md">
           {isUsingSpotifyPlayer && spotifyToken ? (
             // Spotify Web Player for Premium users
             <SpotifyWebPlayer 

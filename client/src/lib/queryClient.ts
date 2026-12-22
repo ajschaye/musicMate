@@ -1,4 +1,11 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
+import { isDemo } from "./demo";
+
+/** Calls the server, or in the demo the sample library that stands in for it. */
+export async function apiFetch(url: string, init?: RequestInit): Promise<Response> {
+  if (isDemo) return (await import("@/demo/api")).demoResponse(url);
+  return fetch(url, init);
+}
 
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
@@ -18,7 +25,7 @@ export async function apiRequest<T = any>({
   method, 
   data 
 }: ApiRequestOptions): Promise<T> {
-  const res = await fetch(url, {
+  const res = await apiFetch(url, {
     method,
     headers: data ? { "Content-Type": "application/json" } : {},
     body: data ? JSON.stringify(data) : undefined,
@@ -35,7 +42,7 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
-    const res = await fetch(queryKey[0] as string, {
+    const res = await apiFetch(queryKey[0] as string, {
       credentials: "include",
     });
 

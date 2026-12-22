@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Loader2, Bot, User } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
+import { isDemo, examplePrompt } from '@/lib/demo';
 
 interface Message {
   id: string;
@@ -34,6 +35,10 @@ interface ConversationAreaProps {
 // Constants for localStorage keys
 const MESSAGES_STORAGE_KEY = 'musicmate_conversation_messages';
 
+const WELCOME = isDemo
+  ? `Hi there! Pick a song below, or type "${examplePrompt}" or "Find jazz".`
+  : `Hi there! I'm your music assistant. You can ask me to play songs, find artists, or discover new music. Try typing something like "${examplePrompt}" to get started!`;
+
 export default function ConversationArea({ 
   query, 
   isSearching, 
@@ -43,8 +48,8 @@ export default function ConversationArea({
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [messages, setMessages] = useState<Message[]>(() => {
-    // Try to load messages from localStorage on initial render
-    if (typeof window !== 'undefined') {
+    // Try to load messages from localStorage on initial render. The demo has no login to return from, so it starts fresh.
+    if (typeof window !== 'undefined' && !isDemo) {
       const savedMessages = localStorage.getItem(MESSAGES_STORAGE_KEY);
       if (savedMessages) {
         try {
@@ -58,7 +63,7 @@ export default function ConversationArea({
     return [{
       id: 'welcome',
       role: 'system',
-      content: "Hi there! I'm your music assistant. You can ask me to play songs, find artists, or discover new music. Try typing something like \"Play Taylor Swift\" to get started!",
+      content: WELCOME,
       timestamp: Date.now()
     }];
   });
@@ -105,7 +110,9 @@ export default function ConversationArea({
         data.results.artists.length === 0 && 
         data.results.albums.length === 0 && 
         data.results.playlists.length === 0) {
-      addMessage('system', `Sorry, I couldn't find any results for "${query}".`);
+      addMessage('system', isDemo
+        ? `Sorry, I couldn't find any results for "${query}". This demo only has six sample songs. Try "${examplePrompt}", "Find jazz" or "Play something calm".`
+        : `Sorry, I couldn't find any results for "${query}".`);
     } else if (commandType === 'play' && data.results.tracks.length > 0) {
       // For play commands with results, the actual play message is added in handlePlay
       // which is called automatically from the parent component
@@ -149,6 +156,14 @@ export default function ConversationArea({
     },
     enabled: Boolean(query.trim() && isSearching)
   });
+  
+  // The demo opens on its whole library, so a first visit has something to play
+  const sampleLibrary = useQuery<SearchResponse>({
+    queryKey: ['sample-library'],
+    queryFn: () => apiRequest<SearchResponse>({ url: '/api/spotify/search?q=songs', method: 'GET' }),
+    enabled: isDemo && !query
+  });
+  const shownResults = isSearching ? searchQuery.data : sampleLibrary.data;
   
   // Handle playing music
   const handlePlay = (item: any) => {
@@ -194,7 +209,7 @@ export default function ConversationArea({
     const welcomeMessage: Message = {
       id: 'welcome-' + Date.now(),
       role: 'system',
-      content: "Hi there! I'm your music assistant. You can ask me to play songs, find artists, or discover new music. Try typing something like \"Play Taylor Swift\" to get started!",
+      content: WELCOME,
       timestamp: Date.now()
     };
     
@@ -204,6 +219,9 @@ export default function ConversationArea({
   
   // Scroll to bottom whenever messages change, search results appear, or queries are processed
   useEffect(() => {
+    // The demo opens at the top, on the welcome message and the sample library
+    if (isDemo && !query) return;
+
     // Use multiple timeouts to ensure scrolling happens even if rendering takes longer
     const scrollToBottom = () => {
       const scrollContainer = document.getElementById('conversation-scroll-container');
@@ -282,7 +300,7 @@ export default function ConversationArea({
     setMessages(prev => [
       ...prev, 
       { 
-        id: Date.now().toString(),
+        id: `${Date.now()}-${prev.length}`, // two messages can share a millisecond
         role,
         content,
         timestamp: Date.now()
@@ -305,7 +323,7 @@ export default function ConversationArea({
       <Card className="w-full p-8 mt-4 flex justify-center">
         <div className="flex flex-col items-center">
           <Loader2 className="w-8 h-8 text-primary animate-spin mb-2" />
-          <p className="text-gray-500">Searching Spotify...</p>
+          <p className="text-gray-500">{isDemo ? "Searching the sample music..." : "Searching Spotify..."}</p>
         </div>
       </Card>
     );
@@ -344,7 +362,7 @@ export default function ConversationArea({
                   <User className="w-5 h-5 text-gray-700" />
                 )}
               </div>
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 <p className="font-medium mb-1">
                   {message.role === 'system' ? 'MusicMate' : 'You'}
                 </p>
@@ -356,7 +374,7 @@ export default function ConversationArea({
           </div>
         ))}
         {/* Invisible element for scrolling to the end of messages with padding to ensure it's visible */}
-        <div ref={messagesEndRef} className="py-8" />
+        <div ref={messagesEndRef} className={isDemo && !query ? undefined : "py-8"} />
         
         {/* Loading indicator */}
         {searchQuery.isLoading && isSearching && (
@@ -365,7 +383,7 @@ export default function ConversationArea({
               <div className="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
                 <Bot className="w-5 h-5" />
               </div>
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 <p className="font-medium mb-2">MusicMate</p>
                 <div className="flex items-center gap-2">
                   <div className="h-3 w-3 bg-primary/30 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
@@ -378,15 +396,15 @@ export default function ConversationArea({
         )}
         
         {/* Search results in an assistant-style message */}
-        {searchQuery.data && isSearching && !searchQuery.isLoading && (
+        {shownResults && (
           <div className="flex bg-gray-50 border-b border-t border-gray-100 py-6">
             <div className="max-w-3xl mx-auto w-full px-4 sm:px-6 flex">
               <div className="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
                 <Bot className="w-5 h-5" />
               </div>
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 <p className="font-medium mb-2">MusicMate</p>
-                {renderSearchResultsInMessage(searchQuery.data as SearchResponse)}
+                {renderSearchResultsInMessage(shownResults)}
               </div>
             </div>
           </div>
@@ -399,7 +417,7 @@ export default function ConversationArea({
   
   return (
     <div className="w-full h-full">
-      <div id="conversation-scroll-container" className="max-h-[calc(100vh-180px)] overflow-y-auto pb-4">
+      <div id="conversation-scroll-container" className="h-full overflow-y-auto pb-4">
         {renderMessages()}
         
         {searchQuery.isError && (
@@ -408,7 +426,7 @@ export default function ConversationArea({
               <div className="bg-red-500 text-white w-8 h-8 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
                 <Bot className="w-5 h-5" />
               </div>
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 <p className="font-medium mb-2 text-red-800">Error</p>
                 <p className="text-red-600">
                   Sorry, there was an error searching Spotify. Please try again.
