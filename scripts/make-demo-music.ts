@@ -124,7 +124,7 @@ class Song {
       }
       return out;
     });
-    // Bring every song to a similar loudness; tanh then rounds off the peaks so nothing clips.
+    // Bring every song to a similar loudness; tanh then rounds off the peaks. The 0.65 below leaves room for AAC encoding, which raises them again.
     const power = channels.reduce((sum, channel) => sum + channel.reduce((a, v) => a + v * v, 0) / channel.length, 0) / 2;
     const gain = 0.2 / Math.sqrt(power);
     const frames = this.left.length;
@@ -144,7 +144,7 @@ class Song {
     for (let i = 0; i < frames; i++) {
       const tail = Math.min(1, (frames - i) / fade);
       channels.forEach((channel, side) => {
-        const value = Math.tanh(channel[i] * gain) * 0.85 * tail;
+        const value = Math.tanh(channel[i] * gain) * 0.65 * tail;
         wav.writeInt16LE(Math.round(value * 32767), 44 + i * 4 + side * 2);
       });
     }
