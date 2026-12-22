@@ -26,6 +26,8 @@ npm run dev:demo
 
 Open the address it prints, usually <http://localhost:5173/apps/musicmate/>.
 
+On Windows, run the demo commands in WSL. They set a variable with `NAME=value command`, which npm's default Windows shell (`cmd.exe`) does not support.
+
 ## Run the real version
 
 **It does not start on macOS today.** The server listens with an option that macOS does not support (`reusePort` in `server/index.ts`), on port 5000, which macOS often uses itself. It starts on Linux.

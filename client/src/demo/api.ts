@@ -3,7 +3,10 @@ import { albums, artists, playlists, tracks } from "./library";
 // Words that say nothing about which music is wanted.
 const FILLER = new Set("a album an any artist find for from i like listen me music my of play playlist please put on sample some something song songs the to track tracks want with by".split(" "));
 
-const words = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
+// Letters and digits of any script count, so a name in Japanese or Cyrillic is still a word to match.
+// Built from a string because the type check rejects the "u" flag in a literal without a newer target.
+const SEPARATORS = new RegExp("[^\\p{L}\\p{N}]+", "u");
+const words = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(SEPARATORS).filter(Boolean);
 
 /** Finds tracks with every word of the query in their name, artist, album, playlists or tags. Only such words ("play music") means everything; no words at all ("???") means nothing. */
 export function search(query: string) {
