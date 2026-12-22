@@ -336,6 +336,7 @@ export default function ConversationArea({
         <SearchResults 
           query={data.query} 
           results={data.results}
+          heading={isSearching ? undefined : "Sample songs"}
           onPlay={handlePlay}
         />
       </div>

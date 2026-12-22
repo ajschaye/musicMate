@@ -72,6 +72,7 @@ interface SearchResultsProps {
     playlists: SpotifyPlaylist[];
   };
   isLoading?: boolean;
+  heading?: string;
   onPlay?: (item: SpotifyTrack | SpotifyAlbum | SpotifyPlaylist) => void;
 }
 
@@ -79,6 +80,7 @@ export default function SearchResults({
   query, 
   results, 
   isLoading = false,
+  heading = `Here's what I found for "${query}"`,
   onPlay
 }: SearchResultsProps) {
   const { toast } = useToast();
@@ -327,7 +329,7 @@ export default function SearchResults({
       ) : (
         <>
           <div className="px-4 py-3 border-b bg-gray-50">
-            <h3 className="text-sm font-medium">Here's what I found for "{query}"</h3>
+            <h3 className="text-sm font-medium">{heading}</h3>
             {/* Removed result count as requested by user */}
           </div>
           
