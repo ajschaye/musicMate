@@ -57,6 +57,10 @@ npm run build && npm run test:e2e -- --project=real
 npm run build:demo && npm run test:e2e -- --project=demo
 ```
 
+## Dependency check
+
+In December 2026 the npm dependencies, including the development ones, were checked with `npm audit` and updated until it reported no known vulnerabilities. This was not a review of the app's code, and new advisories can appear later.
+
 ## The sample music
 
 `scripts/make-demo-music.ts` computes all six songs from notes and waveforms, with no recordings or samples. `client/src/demo/library.ts` draws the covers. Both are part of this repo and share its MIT licence. The artists, albums and playlists are invented.

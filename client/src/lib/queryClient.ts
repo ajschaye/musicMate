@@ -1,9 +1,9 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
-import { isDemo } from "./demo";
 
 /** Calls the server, or in the demo the sample library that stands in for it. */
 export async function apiFetch(url: string, init?: RequestInit): Promise<Response> {
-  if (isDemo) return (await import("@/demo/api")).demoResponse(url);
+  // Written out rather than using isDemo, so the real build leaves the sample library out
+  if (import.meta.env.VITE_DEMO_MODE === "true") return (await import("@/demo/api")).demoResponse(url);
   return fetch(url, init);
 }
 
