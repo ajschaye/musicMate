@@ -41,6 +41,7 @@ export default function AudioPlayer({ track, onClose }: AudioPlayerProps) {
 
   // Initialize audio element
   useEffect(() => {
+    let replaced = false;
     console.log("Track in AudioPlayer:", track);
     console.log("Preview URL:", track?.preview_url);
     
@@ -52,6 +53,8 @@ export default function AudioPlayer({ track, onClose }: AudioPlayerProps) {
         audioRef.current.load();
         setIsPlaying(true);
         audioRef.current.play().catch(error => {
+          // Choosing another track rejects this one's play(), which says nothing about the new one
+          if (replaced) return;
           console.error("Error playing audio:", error);
           setIsPlaying(false);
         });
@@ -63,6 +66,7 @@ export default function AudioPlayer({ track, onClose }: AudioPlayerProps) {
     }
 
     return () => {
+      replaced = true;
       if (audioRef.current) {
         audioRef.current.pause();
         setIsPlaying(false);

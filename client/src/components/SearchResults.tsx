@@ -72,6 +72,7 @@ interface SearchResultsProps {
     playlists: SpotifyPlaylist[];
   };
   isLoading?: boolean;
+  heading?: string;
   onPlay?: (item: SpotifyTrack | SpotifyAlbum | SpotifyPlaylist) => void;
 }
 
@@ -79,6 +80,7 @@ export default function SearchResults({
   query, 
   results, 
   isLoading = false,
+  heading = `Here's what I found for "${query}"`,
   onPlay
 }: SearchResultsProps) {
   const { toast } = useToast();
@@ -118,6 +120,15 @@ export default function SearchResults({
   
   // Handle click on external link
   const handleOpenExternal = (url: string) => {
+    // The demo's sample music has no Spotify page
+    if (!url) {
+      toast({
+        title: "Not on Spotify",
+        description: "This is sample music. In the full app, this button opens Spotify.",
+      });
+      return;
+    }
+
     window.open(url, '_blank');
     toast({
       title: "Opening in Spotify",
@@ -318,7 +329,7 @@ export default function SearchResults({
       ) : (
         <>
           <div className="px-4 py-3 border-b bg-gray-50">
-            <h3 className="text-sm font-medium">Here's what I found for "{query}"</h3>
+            <h3 className="text-sm font-medium">{heading}</h3>
             {/* Removed result count as requested by user */}
           </div>
           

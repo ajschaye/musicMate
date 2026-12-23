@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build:demo",
+  "outputDirectory": "dist/public",
+  "rewrites": [
+    { "source": "/apps/musicmate", "destination": "/" },
+    { "source": "/apps/musicmate/:path(.*)", "destination": "/:path" }
+  ]
+}
