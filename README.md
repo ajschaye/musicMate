@@ -2,6 +2,8 @@
 
 A chat page for finding and playing music. Type "Play" and a song to start it, or "Find" and an artist, album or style to browse. MusicMate matches the words you type. It uses no AI model.
 
+**[Try the demo](https://musicmate-livid.vercel.app/apps/musicmate)**. It needs no login.
+
 This is an unofficial project. It is not affiliated with Spotify.
 
 There are two versions of the same page:
