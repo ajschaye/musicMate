@@ -362,10 +362,10 @@ export default function Home() {
   return (
     <div className="flex flex-col h-dvh">
       {/* Fixed Header with Spotify branding and login */}
-      <header className="bg-white border-b border-gray-200 py-3 px-4 flex items-center justify-between z-10">
-        <div className="flex items-center">
-          <SpotifyLogo className="w-8 h-8 text-primary mr-3" />
-          <h1 className="text-xl font-bold">MusicMate for Spotify</h1>
+      <header className="bg-white border-b border-gray-200 py-3 px-3 sm:px-4 flex flex-wrap items-center justify-between gap-2 z-10">
+        <div className="flex flex-1 basis-0 min-w-min items-center">
+          <SpotifyLogo className="w-6 h-6 sm:w-8 sm:h-8 shrink-0 text-primary mr-2 sm:mr-3" />
+          <h1 className="text-base sm:text-xl font-bold leading-tight sm:leading-7">MusicMate for Spotify</h1>
         </div>
 
         <div>

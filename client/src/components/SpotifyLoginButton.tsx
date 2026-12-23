@@ -62,7 +62,7 @@ export default function SpotifyLoginButton({ className, onBeforeLogin }: Spotify
     <Button 
       onClick={handleLogin}
       className={cn(
-        "bg-[#1DB954] hover:bg-[#1aa34a] text-white font-bold",
+        "bg-[#1DB954] hover:bg-[#1aa34a] text-white font-bold px-3 sm:px-4",
         className
       )}
     >

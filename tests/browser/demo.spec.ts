@@ -324,3 +324,14 @@ test("the six songs hold music at a sensible level", async ({ page }) => {
     expect(sound.rms, `${song} level`).toBeLessThan(0.25);
   }
 });
+
+for (const width of [320, 375]) {
+  test(`at ${width} wide, the page fits the screen even in a wide font`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 667 });
+    await page.goto(demo.url);
+    // Phones and Linux use wider fonts than a Mac, so the test must not depend on the machine's own font.
+    await page.addStyleTag({ content: "* { font-family: Verdana, 'DejaVu Sans', sans-serif !important; }" });
+    await expect(page.getByRole("button", { name: "Log in with Spotify" })).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+}
