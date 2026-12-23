@@ -199,11 +199,13 @@ test("a request finds the same songs with and without the word play", async ({ p
     expect((await ask(page, request)).sort(), request).toEqual([...songs].sort());
     expect((await ask(page, `play ${request}`)).sort(), `play ${request}`).toEqual([...songs].sort());
   }
+  expect(await ask(page, "Play Níght Férry")).toEqual(["Night Ferry"]);
+  await expectSong(page, "Night Ferry");
 });
 
 test("a request that matches nothing starts nothing and names three that work", async ({ page }) => {
   await page.goto(demo.url);
-  for (const request of ["Play Night Moves", "play ???", "Play Taylor Swift"]) {
+  for (const request of ["Play Night Moves", "play ???", "Play the song 宇多田ヒカル", "Play music by Кино", "Play Taylor Swift"]) {
     expect(await ask(page, request)).toEqual([]);
     await expect(page.getByText(`Sorry, I couldn't find any results for "${request}"`)).toBeVisible();
     await expect(page.locator("audio")).toHaveCount(0);
